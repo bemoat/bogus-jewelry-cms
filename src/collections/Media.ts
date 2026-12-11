@@ -13,6 +13,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
+    mimeTypes: ['image/*', 'video/mp4'],
     // These are not supported on Workers yet due to lack of sharp
     crop: false,
     focalPoint: false,

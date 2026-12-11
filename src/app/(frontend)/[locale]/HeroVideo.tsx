@@ -1,0 +1,113 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
+type HeroVideoProps = {
+  desktopVideoUrl?: string | null
+  mobileVideoUrl?: string | null
+  desktopPosterUrl?: string | null
+  mobilePosterUrl?: string | null
+}
+
+export function HeroVideo({
+  desktopVideoUrl,
+  mobileVideoUrl,
+  desktopPosterUrl,
+  mobilePosterUrl,
+}: HeroVideoProps) {
+  const [isMobile, setIsMobile] = useState<boolean | null>(null)
+  const [playbackGeneration, setPlaybackGeneration] = useState(0)
+  const [playingSelection, setPlayingSelection] = useState<{
+    url: string
+    generation: number
+  } | null>(null)
+  const [failedSelection, setFailedSelection] = useState<{
+    url: string
+    generation: number
+  } | null>(null)
+  const [failedPosterUrl, setFailedPosterUrl] = useState<string | null>(null)
+  const fallbackPoster = '/logos/bogus_symbol_logo_transparent.png'
+  const activeVideoUrl = isMobile === null ? null : isMobile ? mobileVideoUrl : desktopVideoUrl
+  const activePosterUrl =
+    isMobile === true ? mobilePosterUrl || desktopPosterUrl : desktopPosterUrl || mobilePosterUrl
+  const videoFailed = Boolean(
+    activeVideoUrl && failedSelection?.url === activeVideoUrl && failedSelection.generation === playbackGeneration,
+  )
+  const videoPlaying = Boolean(
+    activeVideoUrl &&
+      playingSelection?.url === activeVideoUrl &&
+      playingSelection.generation === playbackGeneration &&
+      !videoFailed,
+  )
+  const posterFailed = Boolean(activePosterUrl && failedPosterUrl === activePosterUrl)
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 47.999rem)')
+    const activeUrl = () => (media.matches ? mobileVideoUrl : desktopVideoUrl) || null
+    const previousUrl = { current: null as string | null }
+    const updateViewport = () => {
+      setIsMobile(media.matches)
+      const nextUrl = activeUrl()
+      if (nextUrl !== previousUrl.current) {
+        previousUrl.current = nextUrl
+        setPlaybackGeneration((generation) => generation + 1)
+      }
+    }
+    updateViewport()
+    media.addEventListener('change', updateViewport)
+    return () => media.removeEventListener('change', updateViewport)
+  }, [desktopVideoUrl, mobileVideoUrl])
+
+  useEffect(() => {
+    if (!activePosterUrl) return
+
+    const probe = new Image()
+    probe.onerror = () => setFailedPosterUrl(activePosterUrl)
+    probe.src = activePosterUrl
+    return () => {
+      probe.onerror = null
+    }
+  }, [activePosterUrl])
+
+  return (
+    <section className="storefront-hero-video" aria-label="Bogus Jewelry">
+      {activeVideoUrl && !videoFailed && (
+        <video
+          key={activeVideoUrl}
+          className="storefront-hero-video-media"
+          src={activeVideoUrl}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          onPlaying={() => setPlayingSelection({ url: activeVideoUrl, generation: playbackGeneration })}
+          onError={() => setFailedSelection({ url: activeVideoUrl, generation: playbackGeneration })}
+          aria-hidden="true"
+        />
+      )}
+      <picture
+        className="storefront-hero-video-poster"
+        data-playing={videoPlaying ? 'false' : 'true'}
+      >
+        {!posterFailed && mobilePosterUrl && (
+          <source srcSet={mobilePosterUrl} media="(max-width: 47.999rem)" />
+        )}
+        {!posterFailed && desktopPosterUrl && (
+          <source srcSet={desktopPosterUrl} media="(min-width: 48rem)" />
+        )}
+        <img
+          src={posterFailed ? fallbackPoster : activePosterUrl || fallbackPoster}
+          onError={(event) => {
+            const currentUrl = event.currentTarget.currentSrc
+            const failedUrl = [mobilePosterUrl, desktopPosterUrl].find(
+              (url) => url && new URL(url, window.location.origin).href === currentUrl,
+            )
+            setFailedPosterUrl(failedUrl || activePosterUrl)
+          }}
+          alt="BOGUS Jewelry"
+        />
+      </picture>
+    </section>
+  )
+}

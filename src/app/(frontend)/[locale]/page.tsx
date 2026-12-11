@@ -1,5 +1,4 @@
 import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
@@ -11,6 +10,7 @@ import {
   serializeJsonLd,
 } from '@/lib/seo'
 import { isLocale, storefrontCopy } from '../locale'
+import { HeroVideo } from './HeroVideo'
 
 type HomeProps = { params: Promise<{ locale: string }> }
 
@@ -46,6 +46,19 @@ export default async function HomePage({ params }: HomeProps) {
   const headers = await getHeaders()
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers })
+  const siteSettings = await payload
+    .findGlobal({
+      slug: 'site-settings',
+      depth: 1,
+      overrideAccess: true,
+    })
+    .catch((): null => null)
+  const hero = siteSettings?.mainPage?.heroSection
+
+  const mediaUrl = (media: unknown) => {
+    if (!media || typeof media !== 'object' || !('url' in media)) return null
+    return typeof media.url === 'string' ? media.url : null
+  }
   const structuredData = getHomepageStructuredData(false, getSeoConfig())
 
   return (
@@ -56,17 +69,14 @@ export default async function HomePage({ params }: HomeProps) {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
       )}
-      <div>
-        <Image
-          className="storefront-hero-symbol"
-          src="/logos/bogus_symbol_logo_transparent.png"
-          alt=""
-          width={250}
-          height={250}
-          unoptimized
-          preload
-        />
-        <h1>Bogus Jewelry</h1>
+      <HeroVideo
+        desktopVideoUrl={mediaUrl(hero?.desktopVideo)}
+        mobileVideoUrl={mediaUrl(hero?.mobileVideo)}
+        desktopPosterUrl={mediaUrl(hero?.desktopPoster)}
+        mobilePosterUrl={mediaUrl(hero?.mobilePoster)}
+      />
+      <div className="storefront-hero-copy">
+        <h1 className="storefront-visually-hidden">Bogus Jewelry</h1>
         {user && (
           <p>
             {storefrontCopy[locale].welcome} {user.email}

@@ -11,6 +11,7 @@ import { r2Storage } from '@payloadcms/storage-r2'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { SeoSettings } from './globals/SeoSettings'
+import { SiteSettings } from './globals/SiteSettings'
 import { isPayloadBuildContext } from './lib/payloadBuildContext'
 
 const filename = fileURLToPath(import.meta.url)
@@ -77,7 +78,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media],
-  globals: [SeoSettings],
+  globals: [SeoSettings, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
