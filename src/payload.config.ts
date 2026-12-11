@@ -102,7 +102,7 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
       getPlatformProxy({
-        environment: '',
+        environment: process.env.CLOUDFLARE_ENV ?? '',
         envFiles: [],
         persist: persistPath ? { path: persistPath } : undefined,
         remoteBindings: isRemoteMigration,
