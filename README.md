@@ -107,12 +107,16 @@ Use task-owned local fixtures and output paths. Verify environment loaders and e
 
 ## Cloudflare deployment
 
-1. In a derived project, set the Worker name, D1 database name and ID, and R2 bucket name in `wrangler.jsonc` to resources you own. Keep `remote: true` on the D1 binding so Payload can apply migrations to that database during deployment.
-2. Set `PAYLOAD_SECRET` as a Worker runtime secret. It is separate from the Workers Builds environment.
-3. Connect the repository in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). Select your production branch, leave the Build command blank, and set the Deploy command to `pnpm run deploy`. Disable preview builds unless you configure them separately with isolated resources.
-4. For a schema change, run `pnpm payload migrate:create` and commit the generated migration before deploying.
+Connect both Workers to this repository in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/). Select the branch from the table in each Worker's production branch setting. Leave the Build command blank and disable preview-branch builds on both Workers.
 
-`pnpm run deploy` builds the Worker with OpenNext before it changes D1. It then runs Payload's pending migrations against the top-level D1 binding and publishes with OpenNext only if migration succeeds. The build credentials must have access to that D1 database and permission to deploy the Worker.
+| Wrangler environment | Branch | Worker, D1 database, and R2 bucket | Deploy command |
+| --- | --- | --- | --- |
+| Top level | `main` | `bogus-jewelry-cms` | `pnpm run deploy` |
+| `dev` | `dev` | `bogus-jewelry-cms-preview` | `pnpm run deploy:dev` |
+
+Set a distinct `PAYLOAD_SECRET` runtime secret on each Worker. Protect staging with Worker-level Cloudflare Access before its first app deployment. Staging uses its own Payload users and disables search indexing.
+
+Each deploy command builds with OpenNext, runs pending Payload migrations against that environment's D1 binding, and deploys only if migration succeeds. Build and local test bindings use local state. For a schema change, generate and commit the Payload migration before deploying.
 
 D1 migrations and Worker deployment are separate operations. Every migration must leave the previously deployed Worker able to read and write D1, even if publishing the new Worker fails. For a breaking schema change, add the new schema first and deploy code that no longer uses the old schema. Remove the old schema in a later release, after you no longer need to roll back to a Worker that uses it. Rolling back a Worker does not roll back D1.
 
