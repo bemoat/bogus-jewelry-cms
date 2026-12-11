@@ -89,9 +89,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'seo-settings': SeoSetting;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
     'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -332,11 +334,49 @@ export interface SeoSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  mainPage?: {
+    heroSection?: {
+      desktopVideo?: (number | null) | Media;
+      mobileVideo?: (number | null) | Media;
+      desktopPoster?: (number | null) | Media;
+      mobilePoster?: (number | null) | Media;
+    };
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "seo-settings_select".
  */
 export interface SeoSettingsSelect<T extends boolean = true> {
   siteTitle?: T;
   metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  mainPage?:
+    | T
+    | {
+        heroSection?:
+          | T
+          | {
+              desktopVideo?: T;
+              mobileVideo?: T;
+              desktopPoster?: T;
+              mobilePoster?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
