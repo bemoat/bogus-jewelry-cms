@@ -46,12 +46,14 @@ export default async function HomePage({ params }: HomeProps) {
   const headers = await getHeaders()
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers })
-  const siteSettings = await payload.findGlobal({
-    slug: 'site-settings',
-    depth: 1,
-    overrideAccess: true,
-  })
-  const hero = siteSettings.mainPage?.heroSection
+  const siteSettings = await payload
+    .findGlobal({
+      slug: 'site-settings',
+      depth: 1,
+      overrideAccess: true,
+    })
+    .catch((): null => null)
+  const hero = siteSettings?.mainPage?.heroSection
 
   const mediaUrl = (media: unknown) => {
     if (!media || typeof media !== 'object' || !('url' in media)) return null

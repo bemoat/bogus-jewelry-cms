@@ -109,28 +109,103 @@ test('persists hero media, serves only the active responsive video, plays it, an
   const requested = new Set<string>()
   page.on('request', (request) => requested.add(new URL(request.url()).pathname))
 
+  const desktopPath = new URL(desktopVideo.url!, 'http://localhost:3000').pathname
+  const mobilePath = new URL(mobileVideo.url!, 'http://localhost:3000').pathname
+  await page.route(`**${desktopPath}`, (route) => route.continue())
+  await page.route(`**${mobilePath}`, (route) => route.continue())
+
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('http://localhost:3000/en')
   const video = page.locator('video')
   await expect(video).toBeVisible()
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
-  const desktopPath = new URL(desktopVideo.url!, 'http://localhost:3000').pathname
-  const mobilePath = new URL(mobileVideo.url!, 'http://localhost:3000').pathname
+  await expect(page.locator('.storefront-hero-video-poster')).toHaveAttribute('data-playing', 'false')
   expect(requested.has(desktopPath)).toBe(true)
   expect(requested.has(mobilePath)).toBe(false)
 
   requested.clear()
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('http://localhost:3000/th')
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentSrc)).toBe(
+    new URL(mobileVideo.url!, 'http://localhost:3000').href,
+  )
   await expect.poll(() => page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
   expect(requested.has(mobilePath)).toBe(true)
   expect(requested.has(desktopPath)).toBe(false)
 
-  await page.route(mobilePath, (route) => route.fulfill({ status: 404, body: 'missing test video' }))
+  requested.clear()
+  await page.goto('http://localhost:3000/th')
+  await expect.poll(() => page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
+
+  requested.clear()
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentSrc)).toBe(
+    new URL(desktopVideo.url!, 'http://localhost:3000').href,
+  )
+  await expect.poll(() => page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
+  expect(requested.has(desktopPath)).toBe(true)
+  expect(requested.has(mobilePath)).toBe(false)
+
+  requested.clear()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentSrc)).toBe(
+    new URL(mobileVideo.url!, 'http://localhost:3000').href,
+  )
+  await expect.poll(() => page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
+  expect(requested.has(mobilePath)).toBe(true)
+  expect(requested.has(desktopPath)).toBe(false)
+
+  await page.route(`**${mobilePath}`, (route) => route.fulfill({ status: 404, body: 'missing test video' }))
+  const videoFailureResponse = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === mobilePath && response.status() === 404,
+  )
   await page.reload()
-  await expect(page.locator('.storefront-hero-video-poster')).toHaveAttribute('data-playing', 'true')
+  await videoFailureResponse
+  await expect(page.locator('.storefront-hero-video video')).toHaveCount(0)
+  const posterImage = page.locator('.storefront-hero-video-poster img')
+  await expect(posterImage).toBeVisible()
+  await expect(page.locator('.storefront-hero-video-poster')).toHaveCSS('opacity', '1')
+  await expect.poll(() => posterImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+
+  const posterPath = new URL(poster.url!, 'http://localhost:3000').pathname
+  await page.route(`**${posterPath}`, (route) => route.fulfill({ status: 404, body: 'missing test poster' }))
+  const posterFailureResponse = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === posterPath && response.status() === 404,
+  )
+  await page.reload()
+  await posterFailureResponse
+  await expect(posterImage).toHaveAttribute(
+    'src',
+    '/logos/bogus_symbol_logo_transparent.png',
+  )
+  await expect(posterImage).toBeVisible()
+  await expect(page.locator('.storefront-hero-video-poster')).toHaveCSS('opacity', '1')
+  await expect.poll(() => posterImage.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
 
   await page.unrouteAll()
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    data: {
+      mainPage: {
+        heroSection: {
+          desktopVideo: desktopVideo.id,
+          mobileVideo: desktopVideo.id,
+          desktopPoster: poster.id,
+          mobilePoster: poster.id,
+        },
+      },
+    },
+  })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('http://localhost:3000/en')
+  await expect.poll(() => page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
+  const sharedVideoTime = await page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)
+  await expect(page.locator('.storefront-hero-video-poster')).toHaveAttribute('data-playing', 'false')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect.poll(() => page.locator('video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(
+    sharedVideoTime + 0.1,
+  )
+  await expect(page.locator('.storefront-hero-video-poster')).toHaveAttribute('data-playing', 'false')
+
   await payload.updateGlobal({
     slug: 'site-settings',
     data: {

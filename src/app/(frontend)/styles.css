@@ -179,6 +179,7 @@
   inset: 0;
   overflow: hidden;
   background: var(--storefront-charcoal);
+  pointer-events: none;
 }
 
 .storefront-hero-video-media,
