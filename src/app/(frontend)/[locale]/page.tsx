@@ -1,4 +1,3 @@
-import { headers as getHeaders } from 'next/headers.js'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
@@ -43,9 +42,7 @@ export default async function HomePage({ params }: HomeProps) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
-  const headers = await getHeaders()
   const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers })
   const siteSettings = await payload
     .findGlobal({
       slug: 'site-settings',
@@ -77,11 +74,6 @@ export default async function HomePage({ params }: HomeProps) {
       />
       <div className="storefront-hero-copy">
         <h1 className="storefront-visually-hidden">Bogus Jewelry</h1>
-        {user && (
-          <p>
-            {storefrontCopy[locale].welcome} {user.email}
-          </p>
-        )}
       </div>
     </section>
   )

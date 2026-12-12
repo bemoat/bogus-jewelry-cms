@@ -1,4 +1,4 @@
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -111,11 +111,27 @@ test('persists hero media, serves only the active responsive video, plays it, an
 
   const desktopPath = new URL(desktopVideo.url!, 'http://localhost:3000').pathname
   const mobilePath = new URL(mobileVideo.url!, 'http://localhost:3000').pathname
+  const rangedMediaResponse = await page.request.get(`http://localhost:3000${mobilePath}`, {
+    headers: { Range: 'bytes=4096-8191' },
+  })
+  expect(rangedMediaResponse.status()).toBe(200)
+  expect(rangedMediaResponse.headers()['content-type']).toContain('video/mp4')
+  expect(Buffer.from(await rangedMediaResponse.body())).toEqual(
+    readFileSync(join(fixtureDirectory, 'hero-mobile.mp4')),
+  )
+  const optionsResponse = await page.request.fetch(`http://localhost:3000${mobilePath}`, {
+    method: 'OPTIONS',
+    headers: { Origin: 'http://localhost:3000' },
+  })
+  expect(optionsResponse.status()).toBe(200)
+  expect(optionsResponse.headers()['access-control-allow-methods']).toContain('OPTIONS')
+
   await page.route(`**${desktopPath}`, (route) => route.continue())
   await page.route(`**${mobilePath}`, (route) => route.continue())
 
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('http://localhost:3000/en')
+  await expect(page.getByText(heroAdmin.email)).toHaveCount(0)
   const video = page.locator('video')
   await expect(video).toBeVisible()
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.1)
