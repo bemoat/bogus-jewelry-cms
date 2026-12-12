@@ -125,6 +125,8 @@
   inset: 0;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 1rem;
   background: #000;
 }
 
