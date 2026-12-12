@@ -1,3 +1,7 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../(frontend)");
+
 .storefront {
   --storefront-cream: #fdfbf7;
   --storefront-charcoal: #0c0c0c;
