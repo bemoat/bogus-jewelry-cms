@@ -28,7 +28,9 @@ test('serves the branded homepage and switches between storefront languages', as
   await expect(thai).toHaveCSS('text-decoration-line', 'underline')
   await expect(page).toHaveURL(`${origin}/th`)
   await expect(page.locator('html')).toHaveAttribute('lang', 'th')
+  await page.getByRole('button', { name: 'เมนู' }).click()
   await expect(page.getByRole('link', { name: 'หน้าแรก' })).toBeVisible()
+  await page.getByRole('button', { name: 'เมนู' }).click()
   await expect(page.getByRole('status')).toHaveCount(0)
 
   await page.getByRole('link', { name: 'EN English' }).click()
@@ -56,4 +58,23 @@ test('opens and dismisses mobile navigation by keyboard and follows its home lin
   await home.click()
   await expect(page).toHaveURL(`${origin}/en`)
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
+
+
+test('uses the hamburger menu on desktop and keeps it open when the viewport changes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`${origin}/en`)
+  const menu = page.getByRole('button', { name: 'Menu' })
+  const home = page.getByRole('link', { name: 'Home', exact: true })
+  await expect(menu).toBeVisible()
+  await expect(home).toBeHidden()
+  await menu.click()
+  await expect(home).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(home).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(home).toBeVisible()
+  await home.press('Escape')
+  await expect(home).toBeHidden()
+  await expect(menu).toBeFocused()
 })

@@ -349,21 +349,7 @@
 
 @media (min-width: 64rem) {
   .storefront-header-inner { gap: 3rem; }
-  .storefront-menu-button { display: none; }
 
-  .storefront-nav,
-  .storefront-header[data-menu-open="true"] .storefront-nav {
-    display: flex;
-    position: static;
-    background: transparent;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
-  .storefront-nav a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.65em;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

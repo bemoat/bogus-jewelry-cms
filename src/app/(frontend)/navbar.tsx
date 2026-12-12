@@ -19,20 +19,13 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
   const copy = storefrontCopy[locale]
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 64rem)')
     function syncScroll() {
       setScrolled(window.scrollY > 20)
     }
-    function closeOnDesktop() {
-      if (desktop.matches) setMenuOpen(false)
-    }
-
     syncScroll()
     window.addEventListener('scroll', syncScroll, { passive: true })
-    desktop.addEventListener('change', closeOnDesktop)
     return () => {
       window.removeEventListener('scroll', syncScroll)
-      desktop.removeEventListener('change', closeOnDesktop)
     }
   }, [])
 
