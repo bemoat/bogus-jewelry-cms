@@ -2,11 +2,15 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { locales, storefrontCopy, type Locale } from './locale'
 
 export function StorefrontNavbar({ locale }: { locale: Locale }) {
+  const pathname = usePathname()
+  const routePath = pathname?.replace(/^\/(?:th|en)(?=\/|$)/, '') || ''
+  const isProjectsRoute = routePath === '/projects' || routePath.startsWith('/projects/')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -38,7 +42,8 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
   return (
     <header
       className="storefront-header"
-      data-scrolled={scrolled}
+      data-scrolled={scrolled || isProjectsRoute}
+      data-projects-route={isProjectsRoute}
       data-menu-open={menuOpen}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
@@ -69,7 +74,7 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
           <Link
             ref={homeLink}
             href={`/${locale}`}
-            aria-current="page"
+            aria-current={routePath === '' ? 'page' : undefined}
             onClick={() => {
               if (menuOpen) menuButton.current?.focus()
               setMenuOpen(false)
@@ -77,12 +82,22 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
           >
             {copy.home}
           </Link>
+          <Link
+            href={`/${locale}/projects`}
+            aria-current={isProjectsRoute ? 'page' : undefined}
+            onClick={() => {
+              if (menuOpen) menuButton.current?.focus()
+              setMenuOpen(false)
+            }}
+          >
+            {copy.projects}
+          </Link>
         </nav>
         <nav className="storefront-languages" aria-label={copy.languages}>
           {locales.map((language) => (
             <Link
               key={language}
-              href={`/${language}`}
+              href={`/${language}${routePath}`}
               hrefLang={language}
               lang={language}
               aria-label={language === 'th' ? 'TH ภาษาไทย' : 'EN English'}

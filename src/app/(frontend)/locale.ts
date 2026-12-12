@@ -10,6 +10,8 @@ export function isLocale(value: string): value is Locale {
 export const storefrontCopy = {
   en: {
     home: 'Home',
+    projects: 'Our Works',
+    projectsDescription: 'Explore our collection of bespoke jewelry creations.',
     navigation: 'Main navigation',
     languages: 'Language',
     menu: 'Menu',
@@ -17,6 +19,8 @@ export const storefrontCopy = {
   },
   th: {
     home: 'หน้าแรก',
+    projects: 'ผลงานของเรา',
+    projectsDescription: 'สำรวจผลงานเครื่องประดับสั่งทำของเรา',
     navigation: 'เมนูหลัก',
     languages: 'ภาษา',
     menu: 'เมนู',
