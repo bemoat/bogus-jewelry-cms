@@ -119,6 +119,12 @@ test('persists hero media, serves only the active responsive video, plays it, an
   expect(Buffer.from(await rangedMediaResponse.body())).toEqual(
     readFileSync(join(fixtureDirectory, 'hero-mobile.mp4')),
   )
+  const optionsResponse = await page.request.fetch(`http://localhost:3000${mobilePath}`, {
+    method: 'OPTIONS',
+    headers: { Origin: 'http://localhost:3000' },
+  })
+  expect(optionsResponse.status()).toBe(200)
+  expect(optionsResponse.headers()['access-control-allow-methods']).toContain('OPTIONS')
 
   await page.route(`**${desktopPath}`, (route) => route.continue())
   await page.route(`**${mobilePath}`, (route) => route.continue())
