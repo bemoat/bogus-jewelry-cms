@@ -11,6 +11,7 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
   const pathname = usePathname()
   const routePath = pathname?.replace(/^\/(?:th|en)(?=\/|$)/, '') || ''
   const isProjectsRoute = routePath === '/projects' || routePath.startsWith('/projects/')
+  const isGalleryRoute = routePath.startsWith('/projects/') && routePath.endsWith('/gallery')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -42,8 +43,9 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
   return (
     <header
       className="storefront-header"
-      data-scrolled={scrolled || isProjectsRoute}
+      data-scrolled={scrolled || (isProjectsRoute && !isGalleryRoute)}
       data-projects-route={isProjectsRoute}
+      data-gallery-route={isGalleryRoute}
       data-menu-open={menuOpen}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)

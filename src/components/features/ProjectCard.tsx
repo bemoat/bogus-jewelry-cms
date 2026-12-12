@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import type { Locale } from '@/app/(frontend)/locale'
@@ -16,9 +17,9 @@ interface ProjectCardProps {
   }
 }
 
-const ProjectCard = ({ project }: ProjectCardProps) => (
-  <article className="block w-full mb-6 break-inside-avoid">
-    <motion.div
+const ProjectCard = ({ locale, project }: ProjectCardProps) => (
+  <Link href={`/${locale}/projects/${project.id}`} aria-label={locale === 'th' ? `${project.title} — ดูรายละเอียดผลงาน` : `${project.title} — view project`} className="block w-full mb-6 break-inside-avoid">
+    <motion.article
       className="group relative w-full rounded-xl overflow-hidden transition-transform duration-300 hover:-translate-y-1"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
@@ -68,8 +69,8 @@ const ProjectCard = ({ project }: ProjectCardProps) => (
           </div>
         </div>
       </div>
-    </motion.div>
-  </article>
+    </motion.article>
+  </Link>
 )
 
 export default ProjectCard

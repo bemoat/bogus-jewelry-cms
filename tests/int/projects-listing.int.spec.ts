@@ -126,6 +126,7 @@ describe('projects listing', () => {
       const html = renderToStaticMarkup(page)
 
       expect(html).toContain(locale === 'th' ? 'ไทย Bespoke Ring' : 'Bespoke Ring')
+      expect(html).toContain(locale === 'th' ? 'ไทย Bespoke Ring — ดูรายละเอียดผลงาน' : 'Bespoke Ring — view project')
       expect(html).toContain('Rings')
       expect(html).toContain('Sapphire')
       expect(html).toContain(
@@ -135,7 +136,7 @@ describe('projects listing', () => {
     }
   })
 
-  it('keeps Payload sort order visible in the listing and does not link to deferred detail pages', async () => {
+  it('keeps Payload sort order visible and opens the localized detail route from each project card', async () => {
     const find = vi.fn(async ({ collection }: { collection: string }) => resultFor(collection))
     getPayloadMock.mockResolvedValue({ find })
 
@@ -150,7 +151,7 @@ describe('projects listing', () => {
       }),
     )
     expect(html.indexOf('Bespoke Ring')).toBeLessThan(html.indexOf('Tennis Necklace'))
-    expect(html).not.toContain('<a ')
+    expect(html.match(/href="\/en\/projects\/[123]"/g)).toHaveLength(6)
   })
 
   it('filters the masonry cards by category and restores all cards', async () => {
@@ -191,6 +192,16 @@ describe('projects listing', () => {
       expect(screen.getAllByRole('heading', { name: 'Tennis Necklace' })).toHaveLength(2)
       expect(screen.getAllByRole('heading', { name: 'All Collection Piece' })).toHaveLength(2)
     })
+  })
+
+  it('keeps the gallery hero navigation transparent until the visitor scrolls', () => {
+    usePathnameMock.mockReturnValue('/en/projects/41/gallery')
+
+    const html = renderToStaticMarkup(React.createElement(StorefrontNavbar, { locale: 'en' }))
+
+    expect(html).toContain('data-projects-route="true"')
+    expect(html).toContain('data-gallery-route="true"')
+    expect(html).toContain('data-scrolled="false"')
   })
 
   it('keeps the project route and opaque header when switching languages', () => {
