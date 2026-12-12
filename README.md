@@ -87,6 +87,18 @@ The starter's sitemap is empty until public routes are deliberately added. Robot
 
 CI runs `pnpm run check` and a native OpenNext Worker build. See [CI workflow](.github/workflows/ci.yml). Browser tests are a separate local check and are not part of the current required CI job.
 
+### Shared local development state
+
+After the state has been backed up and its schema verified compatible with the current worktree, opt in for one development server at a time:
+
+```sh
+BEMOAT_DEV_WRANGLER_PERSIST=/absolute/path/to/wrangler/state pnpm dev
+```
+
+Use the existing Wrangler persistence root containing both `d1` and `r2`, with an absolute path that contains no symlinks. The path must already exist and must be separate from every worktree’s `.wrangler-test` and `.wrangler-build` directories. Shared development uses local bindings and disables Payload's automatic schema push; it rejects `PAYLOAD_DROP_DATABASE=true`. It does not verify schema compatibility: do not start an incompatible worktree against this state. Stop and establish compatibility on disposable state before changing schemas. Migrations, reset commands, previews, and other writers must not run concurrently against shared state. Test and build commands use their own state paths. The shared option applies to `pnpm dev` and `pnpm devsafe`, not Payload CLI, preview, or production.
+
+For backup, stop all writers and verify they are stopped. Copy the entire persistence root together, including every D1 and R2 SQLite database, existing WAL and SHM files, R2 metadata, and blobs. Record a manifest and verify a restore on a disposable copy before relying on it. Never checkpoint or migrate the original as part of backup. Activation of existing development data requires separate approval.
+
 ### Local command effects
 
 Use task-owned local fixtures and output paths. Verify environment loaders and effective bindings before executing commands.
