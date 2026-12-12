@@ -13,7 +13,6 @@ export const storefrontCopy = {
     navigation: 'Main navigation',
     languages: 'Language',
     menu: 'Menu',
-    welcome: 'Welcome back,',
     rights: 'All rights reserved.',
   },
   th: {
@@ -21,7 +20,6 @@ export const storefrontCopy = {
     navigation: 'เมนูหลัก',
     languages: 'ภาษา',
     menu: 'เมนู',
-    welcome: 'ยินดีต้อนรับกลับมา',
     rights: 'สงวนลิขสิทธิ์',
   },
 } satisfies Record<Locale, Record<string, string>>
