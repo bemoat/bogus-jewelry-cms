@@ -3,6 +3,22 @@
 @import "tailwindcss/utilities.css" layer(utilities) source("../(frontend)");
 @source "../../components/features/MasonryGallery.tsx";
 @source "../../components/features/ProjectCard.tsx";
+@source "../../components/features/ProjectImageCarousel.tsx";
+
+.storefront-project-detail,
+.storefront-project-detail *,
+.storefront-project-detail::before,
+.storefront-project-detail::after,
+.storefront-project-detail *::before,
+.storefront-project-detail *::after,
+.storefront-project-gallery,
+.storefront-project-gallery *,
+.storefront-project-gallery::before,
+.storefront-project-gallery::after,
+.storefront-project-gallery *::before,
+.storefront-project-gallery *::after {
+  box-sizing: border-box;
+}
 
 .storefront {
   --storefront-cream: #fdfbf7;
@@ -20,7 +36,7 @@
 
 .storefront-header {
   position: fixed;
-  z-index: 1;
+  z-index: 30;
   inset: 0 0 auto;
   padding-block: 1.5rem;
   border-bottom: 1px solid transparent;
@@ -38,7 +54,7 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
 }
 
-.storefront-header[data-projects-route="true"]:not([data-menu-open="true"]) {
+.storefront-header[data-projects-route="true"]:not([data-gallery-route="true"]):not([data-menu-open="true"]) {
   color: var(--storefront-ink);
   background: #fff;
   border-color: rgb(226 232 240 / 50%);
@@ -48,6 +64,14 @@
 .storefront-header[data-projects-route="true"][data-menu-open="true"] {
   color: var(--storefront-cream);
 }
+
+.storefront-header[data-gallery-route="true"][data-scrolled="false"]:not([data-menu-open="true"]) {
+  color: var(--storefront-cream);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
 
 .storefront-header-inner {
   position: relative;
@@ -101,6 +125,8 @@
   inset: 0;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 1rem;
   background: #000;
 }
 
@@ -325,21 +351,7 @@
 
 @media (min-width: 64rem) {
   .storefront-header-inner { gap: 3rem; }
-  .storefront-menu-button { display: none; }
 
-  .storefront-nav,
-  .storefront-header[data-menu-open="true"] .storefront-nav {
-    display: flex;
-    position: static;
-    background: transparent;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
-  .storefront-nav a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.65em;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

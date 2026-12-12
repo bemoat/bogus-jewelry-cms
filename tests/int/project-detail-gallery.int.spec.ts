@@ -1,0 +1,198 @@
+// @vitest-environment jsdom
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const { getPayloadMock, RouteNotFound } = vi.hoisted(() => {
+  class RouteNotFound extends Error {}
+  return { getPayloadMock: vi.fn(), RouteNotFound }
+})
+
+vi.mock('payload', () => ({ getPayload: getPayloadMock }))
+vi.mock('@/payload.config', () => ({ default: {} }))
+vi.mock('next/navigation', () => ({ notFound: () => { throw new RouteNotFound() } }))
+vi.mock('next/link', async () => {
+  const ReactModule = await import('react')
+  return {
+    default: ({ href, children, ...props }: React.ComponentProps<'a'>) =>
+      ReactModule.createElement('a', { ...props, href }, children),
+  }
+})
+vi.mock('next/image', async () => {
+  const ReactModule = await import('react')
+  return {
+    default: ({ alt, src, fill: _fill, priority: _priority, sizes: _sizes, ...props }: React.ComponentProps<'img'> & {
+      fill?: boolean
+      priority?: boolean
+      sizes?: string
+    }) => ReactModule.createElement('img', { ...props, alt, src }),
+  }
+})
+vi.mock('lucide-react', async () => {
+  const ReactModule = await import('react')
+  const Icon = (props: React.SVGProps<SVGSVGElement>) => ReactModule.createElement('svg', props)
+  return { ArrowLeft: Icon, Image: Icon, LayoutGrid: Icon, X: Icon, ChevronLeft: Icon, ChevronRight: Icon }
+})
+vi.mock('framer-motion', async () => {
+  const ReactModule = await import('react')
+  const motion = new Proxy({}, {
+    get: (_target, tag: string) => ({ children, initial: _initial, animate: _animate, exit: _exit, transition: _transition, ...props }: React.HTMLAttributes<HTMLElement> & { children?: React.ReactNode; initial?: unknown; animate?: unknown; exit?: unknown; transition?: unknown }) => ReactModule.createElement(tag, props, children),
+  })
+  return { motion, AnimatePresence: ({ children }: { children: React.ReactNode }) => children }
+})
+vi.mock('@/app/(frontend)/[locale]/HeroVideo', async () => {
+  const ReactModule = await import('react')
+  return {
+    HeroVideo: ({ desktopVideoUrl, desktopPosterUrl }: { desktopVideoUrl?: string | null; desktopPosterUrl?: string | null }) =>
+      ReactModule.createElement('video', { src: desktopVideoUrl, poster: desktopPosterUrl }),
+  }
+})
+
+import ProjectDetailPage, { generateMetadata as detailMetadata } from '@/app/(frontend)/[locale]/projects/[slug]/page'
+import ProjectGalleryPage, { generateMetadata as galleryMetadata } from '@/app/(frontend)/[locale]/projects/[slug]/gallery/page'
+
+afterEach(() => {
+  vi.clearAllMocks()
+  vi.unstubAllEnvs()
+})
+
+const project = {
+  id: 41,
+  jewelryType: 'ring-center',
+  jewelrySex: 'unisex',
+  title: 'Sapphire Ring',
+  description: 'A custom sapphire ring.',
+  material: '18k-yellow-gold',
+  category: { id: 2, title: 'Rings' },
+  tags: [{ id: 3, title: 'Sapphire' }],
+  coverImage: { id: 10, url: '/api/media/file/cover.jpg', mimeType: 'image/jpeg' },
+  images: [
+    { id: 11, url: '/api/media/file/detail.jpg', mimeType: 'image/jpeg' },
+    { id: 12, url: '/api/media/file/diagram.png', mimeType: 'image/png' },
+    { id: 13, url: '/api/media/file/clip.mp4', mimeType: 'video/mp4' },
+  ],
+  heroVideo: { id: 14, url: '/api/media/file/hero.mp4', mimeType: 'video/mp4' },
+  mainStones: [{
+    id: 'center', gemstone: 'natural-diamond', shape: 'oval', caratWeight: '1.25',
+    colorDiamond: 'G', clarityDiamond: 'VS1', cutGrading: 'Excellent',
+  }],
+  sideStones: [{ id: 'accent', gemstone: 'sapphire', shape: 'round', caratWeight: '0.30', colorColoredStoneHue: 'Blue' }],
+  totalCaratWeight: '1.55',
+}
+
+function usePayloadProject({ missing = false, title, source = project }: { missing?: boolean; title?: string; source?: typeof project } = {}) {
+  getPayloadMock.mockResolvedValue({
+    find: async ({ locale }: { locale: 'en' | 'th' }) => ({
+      docs: missing ? [] : [{ ...source, title: title ?? (locale === 'th' ? 'แหวนไพลิน' : source.title) }],
+    }),
+  })
+}
+
+describe('localized project detail and gallery routes', () => {
+  it('renders localized project specifications and a working consultation link', async () => {
+    usePayloadProject()
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      expect(html).toContain(locale === 'th' ? 'แหวนไพลิน' : 'Sapphire Ring')
+      expect(html).toContain(locale === 'th' ? 'ทองเหลือง 18K (Yellow Gold)' : '18K Yellow Gold')
+      expect(html).toContain(locale === 'th' ? 'เพชรธรรมชาติ' : 'Natural Diamond')
+      expect(html).toContain('VS1')
+      expect(html).toContain('Sapphire')
+      expect(html).toContain('href="https://lin.ee/7h3PA2g"')
+      expect(html).toContain('target="_blank"')
+      expect(html).toContain('absolute inset-0 w-full h-full')
+      expect(html).not.toContain('application/ld+json')
+      expect(html).not.toContain('http://localhost:3000/projects')
+    }
+  })
+
+  it('shows the legacy hero and only explicit gallery images, with localized back and contact links', async () => {
+    usePayloadProject()
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      expect(html).toContain('h-[100dvh]')
+      expect(html).toContain('animate-pulse')
+      expect(html).toContain('src="/api/media/file/hero.mp4"')
+      expect(html).toContain('poster="/api/media/file/cover.jpg"')
+      expect(html).toContain('href="/' + locale + '/projects/41"')
+      expect(html).toContain('href="https://lin.ee/7h3PA2g"')
+      expect(html).toContain('src="/api/media/file/detail.jpg"')
+      expect(html).toContain('src="/api/media/file/diagram.png"')
+      expect(html).not.toContain('gallery image 3')
+      expect(html).not.toContain('src="/api/media/file/clip.mp4"')
+      expect(html).not.toContain('src="/api/media/file/cover.jpg"')
+    }
+  })
+
+  it('renders malformed CMS text as escaped page text without creating executable script markup', async () => {
+    const unsafeTitle = '</script><script>window.pwned=true</script>'
+    usePayloadProject({ title: unsafeTitle })
+    const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+
+    expect(html).toContain('&lt;/script&gt;&lt;script&gt;window.pwned=true&lt;/script&gt;')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('application/ld+json')
+  })
+
+  it('handles missing cover and hero relationships without throwing', async () => {
+    usePayloadProject({
+      source: {
+        ...project,
+        coverImage: null as unknown as typeof project.coverImage,
+        heroVideo: null as unknown as typeof project.heroVideo,
+        images: [],
+      },
+    })
+    const detail = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+    const gallery = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+
+    expect(detail).toContain('Sapphire Ring')
+    expect(detail).not.toContain('/images/placeholder.jpg')
+    expect(gallery).toContain('No Media')
+  })
+
+  it('rejects video covers and image hero videos instead of rendering them with the wrong media element', async () => {
+    usePayloadProject({
+      source: {
+        ...project,
+        coverImage: { id: 10, url: '/api/media/file/not-a-cover.mp4', mimeType: 'video/mp4' },
+        heroVideo: { id: 14, url: '/api/media/file/not-a-video.jpg', mimeType: 'image/jpeg' },
+        images: [],
+      },
+    })
+    const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+
+    expect(html).toContain('No Media')
+    expect(html).not.toContain('/api/media/file/not-a-cover.mp4')
+    expect(html).not.toContain('/api/media/file/not-a-video.jpg')
+  })
+
+  it('returns not-found behavior for missing projects on both routes', async () => {
+    usePayloadProject({ missing: true })
+    await expect(ProjectDetailPage({ params: Promise.resolve({ locale: 'en', slug: '999' }) })).rejects.toBeInstanceOf(RouteNotFound)
+    await expect(ProjectGalleryPage({ params: Promise.resolve({ locale: 'th', slug: '999' }) })).rejects.toBeInstanceOf(RouteNotFound)
+  })
+
+  it('keeps project metadata no-indexed even when indexing is enabled globally', async () => {
+    usePayloadProject()
+    vi.stubEnv('SEO_INDEXING_ENABLED', 'true')
+    vi.stubEnv('SITE_URL', 'https://shop.bemoat.com')
+    vi.stubEnv('SITE_NAME', 'BOGUS Jewelry')
+    vi.stubEnv('SITE_DESCRIPTION', 'Custom jewelry')
+
+    const localizedDetailMetadata = await detailMetadata({ params: Promise.resolve({ locale: 'th', slug: '41' }) })
+    expect(localizedDetailMetadata.title).toEqual({ absolute: 'แหวนไพลิน | BOGUS Jewelry' })
+    const localizedGalleryMetadata = await galleryMetadata({ params: Promise.resolve({ locale: 'th', slug: '41' }) })
+    expect(localizedGalleryMetadata.title).toEqual({ absolute: 'แหวนไพลิน แกลเลอรี | BOGUS Jewelry' })
+
+    for (const metadata of [
+      await detailMetadata({ params: Promise.resolve({ locale: 'en', slug: '41' }) }),
+      await galleryMetadata({ params: Promise.resolve({ locale: 'en', slug: '41' }) }),
+    ]) {
+      expect(metadata.robots).toEqual({ index: false, follow: false })
+      expect(metadata.alternates).toBeUndefined()
+      expect(metadata.openGraph).toBeUndefined()
+      expect(metadata.twitter).toBeUndefined()
+    }
+  })
+})
