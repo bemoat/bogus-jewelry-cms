@@ -97,7 +97,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
   const masonryImages = images
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100 text-slate-800">
+    <div className="storefront-project-gallery min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100 text-slate-800">
       {/* ==== Fullscreen Hero Media Section ==== */}
       <section className="relative h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-black">
         {/* Hero Video or Image */}
@@ -193,7 +193,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
                 href={LINE_CONTACT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-center w-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-8 py-4 text-xs md:text-sm font-medium tracking-[0.2em] hover:-translate-y-1 transition-all duration-500 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.1)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.2)] hover:border-bronze border border-slate-700/50 uppercase"
+                className="group flex items-center justify-center w-full min-w-0 max-w-full [overflow-wrap:anywhere] bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-8 py-4 text-xs md:text-sm font-medium tracking-[0.2em] hover:-translate-y-1 transition-all duration-500 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.1)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.2)] hover:border-bronze border border-slate-700/50 uppercase"
               >
                 {locale === 'th' ? 'ปรึกษาและประเมินราคา' : 'Consultation and Pricing'}
               </a>

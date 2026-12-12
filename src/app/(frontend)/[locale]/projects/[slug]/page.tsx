@@ -355,7 +355,7 @@ export default async function ProjectDetailPage(props: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100">
+    <div className="storefront-project-detail min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100">
       <div className="container mx-auto px-4 pt-24 pb-8 max-w-7xl">
         {/* ==== Header / Back Navigation ==== */}
         <nav aria-label="Back" className="mb-4 pt-2 md:pt-6">
@@ -535,7 +535,7 @@ export default async function ProjectDetailPage(props: PageProps) {
                 href={LINE_CONTACT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-center w-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-8 py-4 text-xs md:text-sm font-medium tracking-[0.2em] hover:-translate-y-1 transition-all duration-500 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.1)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.2)] hover:border-bronze border border-slate-700/50 uppercase"
+                className="group flex items-center justify-center w-full min-w-0 max-w-full [overflow-wrap:anywhere] bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-8 py-4 text-xs md:text-sm font-medium tracking-[0.2em] hover:-translate-y-1 transition-all duration-500 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.1)] hover:shadow-[0_15px_40px_rgba(0,0,0,0.2)] hover:border-bronze border border-slate-700/50 uppercase"
               >
                 {locale === 'th' ? 'ปรึกษาและประเมินราคา' : 'Consultation and Pricing'}
               </a>

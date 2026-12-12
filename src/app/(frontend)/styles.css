@@ -5,6 +5,21 @@
 @source "../../components/features/ProjectCard.tsx";
 @source "../../components/features/ProjectImageCarousel.tsx";
 
+.storefront-project-detail,
+.storefront-project-detail *,
+.storefront-project-detail::before,
+.storefront-project-detail::after,
+.storefront-project-detail *::before,
+.storefront-project-detail *::after,
+.storefront-project-gallery,
+.storefront-project-gallery *,
+.storefront-project-gallery::before,
+.storefront-project-gallery::after,
+.storefront-project-gallery *::before,
+.storefront-project-gallery *::after {
+  box-sizing: border-box;
+}
+
 .storefront {
   --storefront-cream: #fdfbf7;
   --storefront-charcoal: #0c0c0c;
