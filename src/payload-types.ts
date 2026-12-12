@@ -69,6 +69,9 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    categories: Category;
+    tags: Tag;
+    projects: Project;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +81,9 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -86,7 +92,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('th' | 'en') | ('th' | 'en')[];
   globals: {
     'seo-settings': SeoSetting;
     'site-settings': SiteSetting;
@@ -95,7 +101,7 @@ export interface Config {
     'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
-  locale: null;
+  locale: 'th' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -169,6 +175,451 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  jewelryType: 'ring-center' | 'ring-band' | 'necklace' | 'bracelet' | 'earrings';
+  jewelrySex: 'male' | 'female' | 'unisex';
+  /**
+   * Show this project in the minimal featured grid on the homepage.
+   */
+  isFeaturedOnHome?: boolean | null;
+  /**
+   * Lower numbers appear first on the Projects page. Use spaced values like 10, 20, 30.
+   */
+  sortOrder?: number | null;
+  title: string;
+  description?: string | null;
+  totalCaratWeight?: string | null;
+  material?:
+    | (
+        | '18k-white-gold'
+        | '18k-yellow-gold'
+        | '18k-rose-gold'
+        | '14k-white-gold'
+        | '14k-yellow-gold'
+        | '14k-rose-gold'
+        | '9k-white-gold'
+        | '9k-yellow-gold'
+        | '9k-rose-gold'
+        | 'platinum'
+        | 'silver'
+      )
+    | null;
+  category: number | Category;
+  tags?: (number | Tag)[] | null;
+  coverImage: number | Media;
+  images: (number | Media)[];
+  /**
+   * Optional .mp4 video that will play first in the project detail gallery.
+   */
+  heroVideo?: (number | null) | Media;
+  chainDetails?: {
+    chainStyle?: ('cuban' | 'tennis' | 'rope' | 'snake' | 'cable' | 'curb' | 'box' | 'figaro' | 'other') | null;
+    chainLength?: string | null;
+    chainWidth?: string | null;
+  };
+  mainStones?:
+    | {
+        gemstone:
+          | 'cvd-diamond'
+          | 'natural-diamond'
+          | 'sapphire'
+          | 'ruby'
+          | 'emerald'
+          | 'aquamarine'
+          | 'morganite'
+          | 'amethyst'
+          | 'topaz'
+          | 'garnet'
+          | 'opal'
+          | 'pearl'
+          | 'moissanite'
+          | 'spinel'
+          | 'tourmaline'
+          | 'zircon'
+          | 'peridot'
+          | 'jade'
+          | 'tsavorite'
+          | 'tanzanite';
+        shape?:
+          | (
+              | 'round'
+              | 'oval'
+              | 'marquise'
+              | 'pear'
+              | 'princess'
+              | 'emerald-shape'
+              | 'asscher'
+              | 'cushion'
+              | 'radiant'
+              | 'heart'
+              | 'baguette'
+              | 'trillion'
+              | 'cabochon'
+            )
+          | null;
+        caratWeight?: string | null;
+        settingStyle?:
+          ('3-prong' | '4-prong' | '6-prong' | 'bezel' | 'tension' | 'hidden-prong' | 'cup' | 'other') | null;
+        colorDiamond?: ('D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M') | null;
+        clarityDiamond?: ('FL' | 'IF' | 'VVS1' | 'VVS2' | 'VS1' | 'VS2' | 'SI1' | 'SI2') | null;
+        cutGrading?: ('Excellent' | 'Very Good' | 'Good' | 'Fair') | null;
+        colorColoredStoneHue?:
+          | (
+              | 'Red'
+              | 'Orangy Red'
+              | 'Reddish Orange'
+              | 'Orange'
+              | 'Yellowish Orange'
+              | 'Orangy Yellow'
+              | 'Yellow'
+              | 'Greenish Yellow'
+              | 'Yellowish Green'
+              | 'Green'
+              | 'Bluish Green'
+              | 'Greenish Blue'
+              | 'Blue'
+              | 'Violetish Blue'
+              | 'Bluish Violet'
+              | 'Violet'
+              | 'Purple'
+              | 'Reddish Purple'
+              | 'Purplish Red'
+              | 'Pink'
+              | 'Orangy Pink'
+              | 'Brownish Pink'
+              | 'Pinkish Orange (Padparadscha)'
+              | 'Pigeon Blood Red'
+              | 'Royal Blue'
+              | 'Cornflower Blue'
+              | 'Emerald Green'
+              | 'Mint Green'
+              | 'Teal'
+              | 'Champagne'
+              | 'Cognac'
+              | 'Brown'
+              | 'Reddish Brown'
+              | 'Brownish Red'
+              | 'Colorless (White)'
+              | 'Black'
+              | 'Bi-color'
+              | 'Watermelon'
+              | 'Color-change'
+            )
+          | null;
+        colorColoredStoneTone?:
+          ('Very Light' | 'Light' | 'Medium Light' | 'Medium' | 'Medium Dark' | 'Dark' | 'Very Dark') | null;
+        colorColoredStoneSaturation?:
+          ('Vivid' | 'Strong' | 'Moderately Strong' | 'Moderate' | 'Slightly Grayish' | 'Grayish') | null;
+        clarityColoredStone?: ('type_1' | 'type_2' | 'type_3') | null;
+        origin?:
+          | (
+              | 'Burma (Myanmar)'
+              | 'Sri Lanka (Ceylon)'
+              | 'Thailand (Kanchanaburi/Chanthaburi)'
+              | 'Madagascar'
+              | 'Colombia'
+              | 'Brazil'
+              | 'Mozambique'
+              | 'Tanzania'
+              | 'Zambia'
+              | 'Ethiopia'
+              | 'Kenya'
+              | 'Nigeria'
+              | 'Afghanistan'
+              | 'Pakistan'
+              | 'Vietnam'
+              | 'Australia'
+              | 'Russia'
+              | 'USA'
+            )
+          | null;
+        treatmentDiamond?: ('Natural' | 'Lab Grown (CVD/HPHT)') | null;
+        treatmentColoredStone?: ('N' | 'H' | 'H(a/b)') | null;
+        id?: string | null;
+      }[]
+    | null;
+  sideStones?:
+    | {
+        gemstone:
+          | 'cvd-diamond'
+          | 'natural-diamond'
+          | 'sapphire'
+          | 'ruby'
+          | 'emerald'
+          | 'aquamarine'
+          | 'morganite'
+          | 'amethyst'
+          | 'topaz'
+          | 'garnet'
+          | 'opal'
+          | 'pearl'
+          | 'moissanite'
+          | 'spinel'
+          | 'tourmaline'
+          | 'zircon'
+          | 'peridot'
+          | 'jade'
+          | 'tsavorite'
+          | 'tanzanite';
+        shape?:
+          | (
+              | 'round'
+              | 'oval'
+              | 'marquise'
+              | 'pear'
+              | 'princess'
+              | 'emerald-shape'
+              | 'asscher'
+              | 'cushion'
+              | 'radiant'
+              | 'heart'
+              | 'baguette'
+              | 'trillion'
+              | 'cabochon'
+            )
+          | null;
+        caratWeight?: string | null;
+        settingStyle?:
+          | (
+              | 'pave'
+              | 'micro-pave'
+              | 'channel'
+              | 'halo'
+              | 'double-halo'
+              | 'hidden-halo'
+              | '3-prong'
+              | 'prong'
+              | 'bezel'
+              | 'flush'
+              | 'other'
+            )
+          | null;
+        colorDiamond?: ('D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M') | null;
+        clarityDiamond?: ('FL' | 'IF' | 'VVS1' | 'VVS2' | 'VS1' | 'VS2' | 'SI1' | 'SI2') | null;
+        cutGrading?: ('Excellent' | 'Very Good' | 'Good' | 'Fair') | null;
+        colorColoredStoneHue?:
+          | (
+              | 'Red'
+              | 'Orangy Red'
+              | 'Reddish Orange'
+              | 'Orange'
+              | 'Yellowish Orange'
+              | 'Orangy Yellow'
+              | 'Yellow'
+              | 'Greenish Yellow'
+              | 'Yellowish Green'
+              | 'Green'
+              | 'Bluish Green'
+              | 'Greenish Blue'
+              | 'Blue'
+              | 'Violetish Blue'
+              | 'Bluish Violet'
+              | 'Violet'
+              | 'Purple'
+              | 'Reddish Purple'
+              | 'Purplish Red'
+              | 'Pink'
+              | 'Orangy Pink'
+              | 'Brownish Pink'
+              | 'Pinkish Orange (Padparadscha)'
+              | 'Pigeon Blood Red'
+              | 'Royal Blue'
+              | 'Cornflower Blue'
+              | 'Emerald Green'
+              | 'Mint Green'
+              | 'Teal'
+              | 'Champagne'
+              | 'Cognac'
+              | 'Brown'
+              | 'Reddish Brown'
+              | 'Brownish Red'
+              | 'Colorless (White)'
+              | 'Black'
+              | 'Bi-color'
+              | 'Watermelon'
+              | 'Color-change'
+            )
+          | null;
+        colorColoredStoneTone?:
+          ('Very Light' | 'Light' | 'Medium Light' | 'Medium' | 'Medium Dark' | 'Dark' | 'Very Dark') | null;
+        colorColoredStoneSaturation?:
+          ('Vivid' | 'Strong' | 'Moderately Strong' | 'Moderate' | 'Slightly Grayish' | 'Grayish') | null;
+        clarityColoredStone?: ('type_1' | 'type_2' | 'type_3') | null;
+        origin?:
+          | (
+              | 'Burma (Myanmar)'
+              | 'Sri Lanka (Ceylon)'
+              | 'Thailand (Kanchanaburi/Chanthaburi)'
+              | 'Madagascar'
+              | 'Colombia'
+              | 'Brazil'
+              | 'Mozambique'
+              | 'Tanzania'
+              | 'Zambia'
+              | 'Ethiopia'
+              | 'Kenya'
+              | 'Nigeria'
+              | 'Afghanistan'
+              | 'Pakistan'
+              | 'Vietnam'
+              | 'Australia'
+              | 'Russia'
+              | 'USA'
+            )
+          | null;
+        treatmentDiamond?: ('Natural' | 'Lab Grown (CVD/HPHT)') | null;
+        treatmentColoredStone?: ('N' | 'H' | 'H(a/b)') | null;
+        id?: string | null;
+      }[]
+    | null;
+  stones?:
+    | {
+        gemstone:
+          | 'cvd-diamond'
+          | 'natural-diamond'
+          | 'sapphire'
+          | 'ruby'
+          | 'emerald'
+          | 'aquamarine'
+          | 'morganite'
+          | 'amethyst'
+          | 'topaz'
+          | 'garnet'
+          | 'opal'
+          | 'pearl'
+          | 'moissanite'
+          | 'spinel'
+          | 'tourmaline'
+          | 'zircon'
+          | 'peridot'
+          | 'jade'
+          | 'tsavorite'
+          | 'tanzanite';
+        shape?:
+          | (
+              | 'round'
+              | 'oval'
+              | 'marquise'
+              | 'pear'
+              | 'princess'
+              | 'emerald-shape'
+              | 'asscher'
+              | 'cushion'
+              | 'radiant'
+              | 'heart'
+              | 'baguette'
+              | 'trillion'
+              | 'cabochon'
+            )
+          | null;
+        caratWeight?: string | null;
+        settingStyle?: ('3-prong' | '4-prong' | '6-prong' | 'pave' | 'channel' | 'bezel' | 'flush' | 'other') | null;
+        colorDiamond?: ('D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M') | null;
+        clarityDiamond?: ('FL' | 'IF' | 'VVS1' | 'VVS2' | 'VS1' | 'VS2' | 'SI1' | 'SI2') | null;
+        cutGrading?: ('Excellent' | 'Very Good' | 'Good' | 'Fair') | null;
+        colorColoredStoneHue?:
+          | (
+              | 'Red'
+              | 'Orangy Red'
+              | 'Reddish Orange'
+              | 'Orange'
+              | 'Yellowish Orange'
+              | 'Orangy Yellow'
+              | 'Yellow'
+              | 'Greenish Yellow'
+              | 'Yellowish Green'
+              | 'Green'
+              | 'Bluish Green'
+              | 'Greenish Blue'
+              | 'Blue'
+              | 'Violetish Blue'
+              | 'Bluish Violet'
+              | 'Violet'
+              | 'Purple'
+              | 'Reddish Purple'
+              | 'Purplish Red'
+              | 'Pink'
+              | 'Orangy Pink'
+              | 'Brownish Pink'
+              | 'Pinkish Orange (Padparadscha)'
+              | 'Pigeon Blood Red'
+              | 'Royal Blue'
+              | 'Cornflower Blue'
+              | 'Emerald Green'
+              | 'Mint Green'
+              | 'Teal'
+              | 'Champagne'
+              | 'Cognac'
+              | 'Brown'
+              | 'Reddish Brown'
+              | 'Brownish Red'
+              | 'Colorless (White)'
+              | 'Black'
+              | 'Bi-color'
+              | 'Watermelon'
+              | 'Color-change'
+            )
+          | null;
+        colorColoredStoneTone?:
+          ('Very Light' | 'Light' | 'Medium Light' | 'Medium' | 'Medium Dark' | 'Dark' | 'Very Dark') | null;
+        colorColoredStoneSaturation?:
+          ('Vivid' | 'Strong' | 'Moderately Strong' | 'Moderate' | 'Slightly Grayish' | 'Grayish') | null;
+        clarityColoredStone?: ('type_1' | 'type_2' | 'type_3') | null;
+        origin?:
+          | (
+              | 'Burma (Myanmar)'
+              | 'Sri Lanka (Ceylon)'
+              | 'Thailand (Kanchanaburi/Chanthaburi)'
+              | 'Madagascar'
+              | 'Colombia'
+              | 'Brazil'
+              | 'Mozambique'
+              | 'Tanzania'
+              | 'Zambia'
+              | 'Ethiopia'
+              | 'Kenya'
+              | 'Nigeria'
+              | 'Afghanistan'
+              | 'Pakistan'
+              | 'Vietnam'
+              | 'Australia'
+              | 'Russia'
+              | 'USA'
+            )
+          | null;
+        treatmentDiamond?: ('Natural' | 'Lab Grown (CVD/HPHT)') | null;
+        treatmentColoredStone?: ('N' | 'H' | 'H(a/b)') | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -198,6 +649,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -280,6 +743,109 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  jewelryType?: T;
+  jewelrySex?: T;
+  isFeaturedOnHome?: T;
+  sortOrder?: T;
+  title?: T;
+  description?: T;
+  totalCaratWeight?: T;
+  material?: T;
+  category?: T;
+  tags?: T;
+  coverImage?: T;
+  images?: T;
+  heroVideo?: T;
+  chainDetails?:
+    | T
+    | {
+        chainStyle?: T;
+        chainLength?: T;
+        chainWidth?: T;
+      };
+  mainStones?:
+    | T
+    | {
+        gemstone?: T;
+        shape?: T;
+        caratWeight?: T;
+        settingStyle?: T;
+        colorDiamond?: T;
+        clarityDiamond?: T;
+        cutGrading?: T;
+        colorColoredStoneHue?: T;
+        colorColoredStoneTone?: T;
+        colorColoredStoneSaturation?: T;
+        clarityColoredStone?: T;
+        origin?: T;
+        treatmentDiamond?: T;
+        treatmentColoredStone?: T;
+        id?: T;
+      };
+  sideStones?:
+    | T
+    | {
+        gemstone?: T;
+        shape?: T;
+        caratWeight?: T;
+        settingStyle?: T;
+        colorDiamond?: T;
+        clarityDiamond?: T;
+        cutGrading?: T;
+        colorColoredStoneHue?: T;
+        colorColoredStoneTone?: T;
+        colorColoredStoneSaturation?: T;
+        clarityColoredStone?: T;
+        origin?: T;
+        treatmentDiamond?: T;
+        treatmentColoredStone?: T;
+        id?: T;
+      };
+  stones?:
+    | T
+    | {
+        gemstone?: T;
+        shape?: T;
+        caratWeight?: T;
+        settingStyle?: T;
+        colorDiamond?: T;
+        clarityDiamond?: T;
+        cutGrading?: T;
+        colorColoredStoneHue?: T;
+        colorColoredStoneTone?: T;
+        colorColoredStoneSaturation?: T;
+        clarityColoredStone?: T;
+        origin?: T;
+        treatmentDiamond?: T;
+        treatmentColoredStone?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

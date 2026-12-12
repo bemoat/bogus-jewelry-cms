@@ -1,4 +1,7 @@
-import type { CollectionConfig } from 'payload'
+import { validations, type CollectionConfig, type TextFieldSingleValidation } from 'payload'
+
+const validateOptionalAlt: TextFieldSingleValidation = (value, options) =>
+  validations.text(value, { ...options, required: false })
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -9,7 +12,11 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
+      // Keep the existing non-null D1 column; omitted alt is stored as an empty string.
       required: true,
+      validate: validateOptionalAlt,
+      hooks: { beforeValidate: [({ value }) => value ?? ''] },
+      admin: { components: { Field: '/components/OptionalMediaAlt#OptionalMediaAlt' } },
     },
   ],
   upload: {

@@ -3,6 +3,8 @@ import path from 'path'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
+import { en } from '@payloadcms/translations/languages/en'
+import { th } from '@payloadcms/translations/languages/th'
 import { fileURLToPath } from 'url'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
@@ -10,9 +12,13 @@ import { r2Storage } from '@payloadcms/storage-r2'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Categories } from './collections/Categories'
+import { Tags } from './collections/Tags'
+import { Projects } from './collections/Projects'
 import { SeoSettings } from './globals/SeoSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { isPayloadBuildContext } from './lib/payloadBuildContext'
+import { projectReorderAdminViews } from './admin/projectReorderAdminViews'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -76,10 +82,22 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      views: projectReorderAdminViews,
+    },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Categories, Tags, Projects],
   globals: [SeoSettings, SiteSettings],
   editor: lexicalEditor(),
+  localization: {
+    locales: ['th', 'en'],
+    defaultLocale: 'th',
+    fallback: true,
+  },
+  i18n: {
+    supportedLanguages: { en, th },
+    fallbackLanguage: 'en',
+  },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

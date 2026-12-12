@@ -1,6 +1,7 @@
 import * as migration_20260918_151419_initial from './20260918_151419_initial';
 import * as migration_20261208_104521_seo_settings from './20261208_104521_seo_settings';
 import * as migration_20261211_163517_hero_site_settings from './20261211_163517_hero_site_settings';
+import * as migration_20261212_092956_catalog_collections from './20261212_092956_catalog_collections';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261211_163517_hero_site_settings.up,
     down: migration_20261211_163517_hero_site_settings.down,
-    name: '20261211_163517_hero_site_settings'
+    name: '20261211_163517_hero_site_settings',
+  },
+  {
+    up: migration_20261212_092956_catalog_collections.up,
+    down: migration_20261212_092956_catalog_collections.down,
+    name: '20261212_092956_catalog_collections'
   },
 ];
