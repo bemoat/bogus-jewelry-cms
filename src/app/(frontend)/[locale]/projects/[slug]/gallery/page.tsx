@@ -113,6 +113,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
                 priority
                 className="object-cover object-center"
                 sizes="100vw"
+                unoptimized
               />
             </div>
           ) : (

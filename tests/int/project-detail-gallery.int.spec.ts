@@ -21,11 +21,16 @@ vi.mock('next/link', async () => {
 vi.mock('next/image', async () => {
   const ReactModule = await import('react')
   return {
-    default: ({ alt, src, fill: _fill, priority: _priority, sizes: _sizes, ...props }: React.ComponentProps<'img'> & {
+    default: ({ alt, src, fill: _fill, priority: _priority, sizes: _sizes, unoptimized, ...props }: React.ComponentProps<'img'> & {
       fill?: boolean
       priority?: boolean
       sizes?: string
-    }) => ReactModule.createElement('img', { ...props, alt, src }),
+      unoptimized?: boolean
+    }) => ReactModule.createElement('img', {
+      ...props,
+      alt,
+      src: unoptimized ? src : `/_next/image?url=${encodeURIComponent(String(src))}&w=384&q=75`,
+    }),
   }
 })
 vi.mock('lucide-react', async () => {
@@ -101,6 +106,8 @@ describe('localized project detail and gallery routes', () => {
       expect(html).toContain('href="https://lin.ee/7h3PA2g"')
       expect(html).toContain('target="_blank"')
       expect(html).toContain('absolute inset-0 w-full h-full')
+      expect(html).toContain('src="/api/media/file/cover.jpg"')
+      expect(html).toContain('src="/api/media/file/detail.jpg"')
       expect(html).not.toContain('application/ld+json')
       expect(html).not.toContain('http://localhost:3000/projects')
     }
@@ -122,6 +129,14 @@ describe('localized project detail and gallery routes', () => {
       expect(html).not.toContain('src="/api/media/file/clip.mp4"')
       expect(html).not.toContain('src="/api/media/file/cover.jpg"')
     }
+  })
+
+  it('serves the gallery image hero directly when the project has no hero video', async () => {
+    usePayloadProject({ source: { ...project, heroVideo: null } })
+    const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+
+    expect(html).toContain('src="/api/media/file/cover.jpg"')
+    expect(html).not.toContain('/_next/image?url=%2Fapi%2Fmedia%2Ffile%2Fcover.jpg')
   })
 
   it('renders malformed CMS text as escaped page text without creating executable script markup', async () => {

@@ -25,7 +25,7 @@ function CarouselMedia({ media, alt, sizes, priority = false, className }: {
   return media.kind === 'video' ? (
     <video src={media.url} muted autoPlay loop playsInline aria-label={alt} className={`absolute inset-0 w-full h-full ${className}`} />
   ) : (
-    <Image src={media.url} alt={alt} fill priority={priority} className={className} sizes={sizes} draggable={false} />
+    <Image src={media.url} alt={alt} fill priority={priority} className={className} sizes={sizes} draggable={false} unoptimized />
   )
 }
 

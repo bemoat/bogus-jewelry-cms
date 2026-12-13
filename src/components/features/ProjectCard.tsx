@@ -35,6 +35,7 @@ const ProjectCard = ({ locale, project }: ProjectCardProps) => (
             height={600}
             className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            unoptimized
           />
         ) : (
           <div

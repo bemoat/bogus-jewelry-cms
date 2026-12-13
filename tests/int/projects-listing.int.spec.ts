@@ -22,11 +22,14 @@ vi.mock('next/link', async () => {
 vi.mock('next/image', async () => {
   const ReactModule = await import('react')
   return {
-    default: ({ alt, src, unoptimized: _unoptimized, preload: _preload, ...props }: React.ComponentProps<'img'> & {
+    default: ({ alt, src, unoptimized, preload: _preload, ...props }: React.ComponentProps<'img'> & {
       unoptimized?: boolean
       preload?: boolean
-    }) =>
-      ReactModule.createElement('img', { ...props, alt, src }),
+    }) => ReactModule.createElement('img', {
+      ...props,
+      alt,
+      src: unoptimized ? src : `/_next/image?url=${encodeURIComponent(String(src))}&w=384&q=75`,
+    }),
   }
 })
 
@@ -173,6 +176,10 @@ describe('projects listing', () => {
     )
 
     expect(screen.getAllByRole('heading', { name: 'Bespoke Ring' })).toHaveLength(2)
+    expect(screen.getAllByAltText('Bespoke Ring').map((image) => image.getAttribute('src'))).toEqual([
+      '/api/media/file/ring.jpg',
+      '/api/media/file/ring.jpg',
+    ])
     expect(screen.getByRole('button', { name: 'Rings' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Rings' }))
