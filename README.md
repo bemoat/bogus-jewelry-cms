@@ -89,13 +89,11 @@ CI runs `pnpm run check` and a native OpenNext Worker build. See [CI workflow](.
 
 ### Shared local development state
 
-After the state has been backed up and its schema verified compatible with the current worktree, opt in for one development server at a time:
+With a compatible schema and one development server at a time, run `pnpm dev` from the canonical checkout or a worktree containing this change. Git locates the canonical checkout and Wrangler uses its `.wrangler/local-shared/state` directory. The directory must already exist. Before first use of existing data, back it up and verify schema compatibility on a disposable restore.
 
-```sh
-BEMOAT_DEV_WRANGLER_PERSIST=/absolute/path/to/wrangler/state pnpm dev
-```
+For isolated schema experiments, run `BEMOAT_DEV_ISOLATED=true pnpm dev`. This uses that worktree's separate `.wrangler/local-isolated/state` and permits Payload's development schema push; do not point it at shared state. The existing `BEMOAT_DEV_WRANGLER_PERSIST=/absolute/path pnpm dev` override remains available for a separate shared fixture; do not combine it with isolated mode. Test and build paths take precedence, and the shared directory must be separate from every worktree's `.wrangler-test` and `.wrangler-build` directories.
 
-Use the existing Wrangler persistence root containing both `d1` and `r2`, with an absolute path that contains no symlinks. The path must already exist and must be separate from every worktree’s `.wrangler-test` and `.wrangler-build` directories. Shared development uses local bindings and disables Payload's automatic schema push; it rejects `PAYLOAD_DROP_DATABASE=true`. It does not verify schema compatibility: do not start an incompatible worktree against this state. Stop and establish compatibility on disposable state before changing schemas. Migrations, reset commands, previews, and other writers must not run concurrently against shared state. Test and build commands use their own state paths. The shared option applies to `pnpm dev` and `pnpm devsafe`, not Payload CLI, preview, or production.
+Shared development uses local bindings, disables automatic schema push, and rejects `PAYLOAD_DROP_DATABASE=true`. It does not verify schema compatibility: do not start an incompatible worktree against this state. Stop and establish compatibility on disposable state before changing schemas. Migrations, reset commands, previews, and other writers must not run concurrently against shared state. The default applies to `pnpm dev` and `pnpm devsafe`, not Payload CLI, preview, or production.
 
 For backup, stop all writers and verify they are stopped. Copy the entire persistence root together, including every D1 and R2 SQLite database, existing WAL and SHM files, R2 metadata, and blobs. Record a manifest and verify a restore on a disposable copy before relying on it. Never checkpoint or migrate the original as part of backup. Activation of existing development data requires separate approval.
 

@@ -1,4 +1,5 @@
 import fs from 'fs'
+import { execFileSync } from 'node:child_process'
 import path from 'path'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -67,14 +68,32 @@ const cloudflareLogger = {
   silent: () => {},
 } as any // Use PayloadLogger type when it's exported
 
-const sharedDevPath =
+const isDevServer =
   !isBuild &&
   !process.env.CI &&
   process.env.NODE_ENV === 'development' &&
   ['dev', 'devsafe'].includes(process.env.npm_lifecycle_event ?? '') &&
   !process.env.BEMOAT_TEST_WRANGLER_PERSIST
-    ? process.env.BEMOAT_DEV_WRANGLER_PERSIST
-    : undefined
+
+const isIsolatedDev = isDevServer && process.env.BEMOAT_DEV_ISOLATED === 'true'
+if (isIsolatedDev && process.env.BEMOAT_DEV_WRANGLER_PERSIST) {
+  throw new Error('Choose isolated development or a shared persistence path, not both')
+}
+
+const sharedDevPath = isDevServer && !isIsolatedDev
+  ? process.env.BEMOAT_DEV_WRANGLER_PERSIST || defaultSharedDevPath()
+  : undefined
+
+function defaultSharedDevPath(): string {
+  const commonDir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+  }).trim()
+  if (path.basename(commonDir) !== '.git') {
+    throw new Error('Shared development requires a non-bare Git checkout')
+  }
+  return path.join(path.dirname(commonDir), '.wrangler', 'local-shared', 'state')
+}
 
 if (sharedDevPath) {
   if (
@@ -83,7 +102,7 @@ if (sharedDevPath) {
     !fs.statSync(sharedDevPath).isDirectory() ||
     fs.realpathSync(sharedDevPath) !== path.resolve(sharedDevPath)
   ) {
-    throw new Error('BEMOAT_DEV_WRANGLER_PERSIST must be an existing absolute path without symlinks')
+    throw new Error('Shared Wrangler persistence must be an existing absolute path without symlinks')
   }
   if (process.env.PAYLOAD_DROP_DATABASE === 'true') {
     throw new Error('PAYLOAD_DROP_DATABASE is forbidden with shared development state')
@@ -139,7 +158,7 @@ export default buildConfig({
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   const persistPath = isBuild
     ? `.wrangler-build/state/${process.pid}`
-    : process.env.BEMOAT_TEST_WRANGLER_PERSIST || sharedDevPath
+    : process.env.BEMOAT_TEST_WRANGLER_PERSIST || (isIsolatedDev ? '.wrangler/local-isolated/state' : sharedDevPath)
 
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
