@@ -14,7 +14,7 @@ const contactItalicFont = localFont({
   variable: '--font-storefront-contact-italic',
 })
 
-const LINE_CONTACT_URL = 'https://lin.ee/7h3PA2g'
+const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const INSTAGRAM_URL = 'https://www.instagram.com/bogus.diamond/'
 const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61559385571267'
 
