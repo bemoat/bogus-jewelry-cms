@@ -33,6 +33,8 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
     if (menuOpen) homeLink.current?.focus()
   }, [menuOpen])
 
+  if (routePath === '/contact') return null
+
   return (
     <header
       className="storefront-header"
@@ -86,6 +88,16 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
             }}
           >
             {copy.projects}
+          </Link>
+          <Link
+            href={`/${locale}/contact`}
+            aria-current={routePath === '/contact' ? 'page' : undefined}
+            onClick={() => {
+              if (menuOpen) menuButton.current?.focus()
+              setMenuOpen(false)
+            }}
+          >
+            {copy.contactLink}
           </Link>
         </nav>
         <nav className="storefront-languages" aria-label={copy.languages}>

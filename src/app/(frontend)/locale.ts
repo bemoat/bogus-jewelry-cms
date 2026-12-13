@@ -11,6 +11,11 @@ export const storefrontCopy = {
   en: {
     home: 'Home',
     projects: 'Our Works',
+    contactLink: 'Contact Us',
+    contactHome: 'Home',
+    contactProjects: 'Our Work',
+    contactNavigation: 'Contact navigation',
+    contactChannels: 'Contact channels',
     projectsDescription: 'Explore our collection of bespoke jewelry creations.',
     navigation: 'Main navigation',
     languages: 'Language',
@@ -20,6 +25,11 @@ export const storefrontCopy = {
   th: {
     home: 'หน้าแรก',
     projects: 'ผลงานของเรา',
+    contactLink: 'ติดต่อเรา',
+    contactHome: 'หน้าแรก',
+    contactProjects: 'ผลงานของเรา',
+    contactNavigation: 'เมนูติดต่อ',
+    contactChannels: 'ช่องทางติดต่อ',
     projectsDescription: 'สำรวจผลงานเครื่องประดับสั่งทำของเรา',
     navigation: 'เมนูหลัก',
     languages: 'ภาษา',
