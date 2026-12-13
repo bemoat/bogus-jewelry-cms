@@ -19,6 +19,8 @@ interface Project {
 interface MasonryGalleryProps {
   locale: Locale
   projects: Project[]
+  title?: string
+  description?: string | null
   categories?: { id: number | string; title: string }[]
   tags?: { id: number | string; title: string }[]
 }
@@ -38,11 +40,12 @@ const listingCopy = {
   },
 } satisfies Record<Locale, Record<string, string>>
 
-const MasonryGallery = ({ locale, projects, categories = [] }: MasonryGalleryProps) => {
+const MasonryGallery = ({ locale, projects, title, description, categories = [] }: MasonryGalleryProps) => {
   const [activePage, setActivePage] = useState(0)
   const [filterCategory, setFilterCategory] = useState<number | string | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const copy = listingCopy[locale]
+  const galleryDescription = description === undefined ? copy.description : description
 
   const filteredProjects = projects.filter(
     (project) => filterCategory === null || project.categoryId === filterCategory,
@@ -78,8 +81,8 @@ const MasonryGallery = ({ locale, projects, categories = [] }: MasonryGalleryPro
           viewport={{ once: true }}
           className="text-center mb-10"
         >
-          <h2 className="text-3xl md:text-4xl font-serif text-slate-800 mb-4">{copy.title}</h2>
-          <p className="text-slate-500 font-light mb-8">{copy.description}</p>
+          <h2 className="text-3xl md:text-4xl font-serif text-slate-800 mb-4">{title ?? copy.title}</h2>
+          {galleryDescription && <p className="text-slate-500 font-light mb-8">{galleryDescription}</p>}
           {categories.length > 0 && (
             <div className="mt-8 flex flex-wrap justify-center gap-4" aria-label={copy.allCategories}>
               <button
