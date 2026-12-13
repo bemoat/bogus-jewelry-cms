@@ -27,6 +27,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           unoptimized
           priority
         />
+        <h1 className="storefront-contact-heading" lang="en">
+          Contact Us
+        </h1>
         <nav className="storefront-contact-actions" aria-label={copy.contactChannels}>
           <a
             className="storefront-contact-action"
@@ -53,7 +56,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 LINE
               </text>
             </svg>
-            <span lang="en">Chat with us on LINE</span>
+            <span lang="en">LINE</span>
             <ArrowUpRight
               aria-hidden="true"
               className="storefront-contact-arrow"

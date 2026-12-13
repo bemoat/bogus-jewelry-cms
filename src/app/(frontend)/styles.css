@@ -321,6 +321,15 @@ body.storefront:has(.storefront-contact) .storefront-footer {
   margin: 0 auto 2.75rem;
 }
 
+.storefront-contact-heading {
+  margin: 0 0 2.25rem;
+  color: #292521;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.025em;
+}
+
 .storefront-contact-actions {
   display: grid;
   gap: 0.75rem;
