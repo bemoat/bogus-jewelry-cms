@@ -1,9 +1,18 @@
+import localFont from 'next/font/local'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 
 import { isLocale, storefrontCopy } from '../../locale'
+
+const contactItalicFont = localFont({
+  src: '../../fonts/CormorantGaramond-Italic-VariableFont_wght.ttf',
+  weight: '300 700',
+  style: 'italic',
+  display: 'swap',
+  variable: '--font-storefront-contact-italic',
+})
 
 const LINE_CONTACT_URL = 'https://lin.ee/7h3PA2g'
 const INSTAGRAM_URL = 'https://www.instagram.com/bogus.diamond/'
@@ -27,7 +36,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           unoptimized
           priority
         />
-        <h1 className="storefront-contact-heading" lang="en">
+        <span className="storefront-contact-divider" aria-hidden="true" />
+        <h1 className={`${contactItalicFont.variable} storefront-contact-heading`} lang="en">
           Contact Us
         </h1>
         <nav className="storefront-contact-actions" aria-label={copy.contactChannels}>
