@@ -81,6 +81,24 @@ test('keeps mobile navigation open when a tapped link blurs with no related targ
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
 })
 
+test('dismisses mobile navigation when focus moves outside the header', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${origin}/en`)
+
+  const menu = page.getByRole('button', { name: 'Menu' })
+  await menu.click()
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+
+  await page.evaluate(() => {
+    document.activeElement?.dispatchEvent(new FocusEvent('focusout', {
+      bubbles: true,
+      relatedTarget: document.body,
+    }))
+  })
+
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
+
 
 test('uses the hamburger menu on desktop and keeps it open when the viewport changes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })

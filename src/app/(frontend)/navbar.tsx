@@ -41,7 +41,7 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
       data-gallery-route={isGalleryRoute}
       data-menu-open={menuOpen}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && menuOpen) {
