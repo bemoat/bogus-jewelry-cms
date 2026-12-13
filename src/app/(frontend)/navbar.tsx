@@ -33,6 +33,8 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
     if (menuOpen) homeLink.current?.focus()
   }, [menuOpen])
 
+  if (routePath === '/contact') return null
+
   return (
     <header
       className="storefront-header"
