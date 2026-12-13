@@ -11,6 +11,7 @@ export const storefrontCopy = {
   en: {
     home: 'Home',
     projects: 'Our Works',
+    contactLink: 'Contact Us',
     contactHome: 'Home',
     contactProjects: 'Our Work',
     contactNavigation: 'Contact navigation',
@@ -24,6 +25,7 @@ export const storefrontCopy = {
   th: {
     home: 'หน้าแรก',
     projects: 'ผลงานของเรา',
+    contactLink: 'ติดต่อเรา',
     contactHome: 'หน้าแรก',
     contactProjects: 'ผลงานของเรา',
     contactNavigation: 'เมนูติดต่อ',
