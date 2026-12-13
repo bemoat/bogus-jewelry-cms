@@ -67,6 +67,29 @@ const cloudflareLogger = {
   silent: () => {},
 } as any // Use PayloadLogger type when it's exported
 
+const sharedDevPath =
+  !isBuild &&
+  !process.env.CI &&
+  process.env.NODE_ENV === 'development' &&
+  ['dev', 'devsafe'].includes(process.env.npm_lifecycle_event ?? '') &&
+  !process.env.BEMOAT_TEST_WRANGLER_PERSIST
+    ? process.env.BEMOAT_DEV_WRANGLER_PERSIST
+    : undefined
+
+if (sharedDevPath) {
+  if (
+    !path.isAbsolute(sharedDevPath) ||
+    !fs.existsSync(sharedDevPath) ||
+    !fs.statSync(sharedDevPath).isDirectory() ||
+    fs.realpathSync(sharedDevPath) !== path.resolve(sharedDevPath)
+  ) {
+    throw new Error('BEMOAT_DEV_WRANGLER_PERSIST must be an existing absolute path without symlinks')
+  }
+  if (process.env.PAYLOAD_DROP_DATABASE === 'true') {
+    throw new Error('PAYLOAD_DROP_DATABASE is forbidden with shared development state')
+  }
+}
+
 const usesWrangler = isCLI || isBuild || !isProduction
 const isLocalDev = usesWrangler && !isRemoteMigration
 
@@ -102,7 +125,7 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteD1Adapter({ binding: cloudflare.env.D1 }),
+  db: sqliteD1Adapter({ binding: cloudflare.env.D1, ...(sharedDevPath ? { push: false } : {}) }),
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [
     r2Storage({
@@ -116,14 +139,14 @@ export default buildConfig({
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   const persistPath = isBuild
     ? `.wrangler-build/state/${process.pid}`
-    : process.env.BEMOAT_TEST_WRANGLER_PERSIST
+    : process.env.BEMOAT_TEST_WRANGLER_PERSIST || sharedDevPath
 
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
       getPlatformProxy({
         environment: process.env.CLOUDFLARE_ENV ?? '',
         envFiles: [],
-        persist: persistPath ? { path: persistPath } : undefined,
+        persist: persistPath ? { path: persistPath } : process.env.NODE_ENV === 'test' ? false : undefined,
         remoteBindings: isRemoteMigration,
       } satisfies GetPlatformProxyOptions),
   )
