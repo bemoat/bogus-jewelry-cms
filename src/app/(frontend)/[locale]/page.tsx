@@ -126,6 +126,7 @@ export default async function HomePage({ params }: HomeProps) {
           />
         )}
         <HeroVideo
+          homepage
           desktopVideoUrl={heroMediaUrl(hero?.desktopVideo)}
           mobileVideoUrl={heroMediaUrl(hero?.mobileVideo)}
           desktopPosterUrl={heroMediaUrl(hero?.desktopPoster)}
