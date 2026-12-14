@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from 'react'
 
+import { useHomepageMediaReadiness } from './HomepageLoadingExperience'
+
 type HeroVideoProps = {
   desktopVideoUrl?: string | null
   mobileVideoUrl?: string | null
   desktopPosterUrl?: string | null
   mobilePosterUrl?: string | null
+  homepage?: boolean
 }
 
 export function HeroVideo({
@@ -14,6 +17,7 @@ export function HeroVideo({
   mobileVideoUrl,
   desktopPosterUrl,
   mobilePosterUrl,
+  homepage = false,
 }: HeroVideoProps) {
   const [isMobile, setIsMobile] = useState<boolean | null>(null)
   const [playbackGeneration, setPlaybackGeneration] = useState(0)
@@ -40,6 +44,8 @@ export function HeroVideo({
       !videoFailed,
   )
   const posterFailed = Boolean(activePosterUrl && failedPosterUrl === activePosterUrl)
+  const mediaReady = isMobile !== null && (!activeVideoUrl || videoPlaying || videoFailed)
+  useHomepageMediaReadiness(mediaReady, homepage)
 
   useEffect(() => {
     const media = window.matchMedia('(max-width: 47.999rem)')

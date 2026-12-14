@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { getSeoConfig } from '@/lib/seo'
 import { isLocale, storefrontCopy } from '../locale'
 import { StorefrontNavbar } from '../navbar'
+import { HomepageLoadingExperience } from './HomepageLoadingExperience'
 import '../styles.css'
 
 const headingFont = localFont({
@@ -40,11 +41,13 @@ export default async function StorefrontLayout({
   return (
     <html lang={locale}>
       <body className={`storefront ${headingFont.variable}`}>
-        <StorefrontNavbar locale={locale} />
-        <main>{children}</main>
-        <footer className="storefront-footer">
-          © {new Date().getFullYear()} Bogus. {storefrontCopy[locale].rights}
-        </footer>
+        <HomepageLoadingExperience>
+          <StorefrontNavbar locale={locale} />
+          <main>{children}</main>
+          <footer className="storefront-footer">
+            © {new Date().getFullYear()} Bogus. {storefrontCopy[locale].rights}
+          </footer>
+        </HomepageLoadingExperience>
       </body>
     </html>
   )
