@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { StorefrontLoader } from './StorefrontLoader'
 
 const HomepageMediaReadiness = createContext<((ready: boolean) => void) | null>(null)
-const MINIMUM_LOADER_DURATION = 1000
+const MINIMUM_LOADER_DURATION = 1500
 const MAXIMUM_LOADER_DURATION = 3000
 
 function getHomepageNavigationElapsed(pathname: string) {
