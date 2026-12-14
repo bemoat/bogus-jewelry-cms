@@ -55,13 +55,13 @@ describe('homepage loader', () => {
     vi.unstubAllGlobals()
   })
 
-  it('keeps the loader through the one second minimum after immediate media readiness', async () => {
+  it('keeps the loader through the 1.5 second minimum after immediate media readiness', async () => {
     render(homepage)
     const video = document.querySelector('video')!
     expect(screen.getByRole('status').getAttribute('data-active')).toBe('true')
 
     fireEvent.playing(video)
-    await act(() => vi.advanceTimersByTimeAsync(999))
+    await act(() => vi.advanceTimersByTimeAsync(1499))
     expect(screen.getByRole('status').getAttribute('data-active')).toBe('true')
 
     await act(() => vi.advanceTimersByTimeAsync(1))
@@ -75,7 +75,7 @@ describe('homepage loader', () => {
   it('does not reopen the loader when responsive media changes after reveal', async () => {
     render(homepage)
     fireEvent.playing(document.querySelector('video')!)
-    await act(() => vi.advanceTimersByTimeAsync(1000))
+    await act(() => vi.advanceTimersByTimeAsync(1500))
     await act(() => vi.advanceTimersByTimeAsync(450))
     expect(document.querySelector('.storefront-loader')).toBeNull()
 
@@ -101,7 +101,7 @@ describe('homepage loader', () => {
   it('uses the poster after a video failure and still respects the minimum', async () => {
     render(homepage)
     fireEvent.error(document.querySelector('video')!)
-    await act(() => vi.advanceTimersByTimeAsync(999))
+    await act(() => vi.advanceTimersByTimeAsync(1499))
     expect(screen.getByRole('status').getAttribute('data-active')).toBe('true')
 
     await act(() => vi.advanceTimersByTimeAsync(1))
@@ -177,7 +177,7 @@ describe('homepage loader', () => {
     rerender(homepage)
     expect(screen.getByRole('status').getAttribute('data-active')).toBe('true')
 
-    await act(() => vi.advanceTimersByTimeAsync(999))
+    await act(() => vi.advanceTimersByTimeAsync(1499))
     expect(screen.getByRole('status').getAttribute('data-active')).toBe('true')
     await act(() => vi.advanceTimersByTimeAsync(1))
     expect(screen.getByRole('status').getAttribute('data-active')).toBe('true')
@@ -191,14 +191,16 @@ describe('homepage loader', () => {
     expect(document.querySelector('.storefront-loader')).toBeNull()
   })
 
-  it('covers the chrome for the Our Works fallback only', () => {
-    currentPathname = '/en/projects'
-    const { unmount } = render(createElement(StorefrontLoading))
-    expect(document.querySelector('.storefront-loader')?.getAttribute('data-cover-chrome')).toBe('true')
+  it('covers the navbar and footer for every localized route fallback', () => {
+    for (const pathname of ['/en/projects', '/en/projects/ring', '/th/contact']) {
+      currentPathname = pathname
+      const { unmount } = render(createElement(StorefrontLoading))
+      expect(document.querySelector('.storefront-loader')?.getAttribute('data-cover-chrome')).toBe('true')
+      unmount()
+    }
 
-    unmount()
-    currentPathname = '/en/projects/ring'
+    currentPathname = '/en'
     render(createElement(StorefrontLoading))
-    expect(document.querySelector('.storefront-loader')?.getAttribute('data-cover-chrome')).toBe('false')
+    expect(document.querySelector('.storefront-loader')).toBeNull()
   })
 })
