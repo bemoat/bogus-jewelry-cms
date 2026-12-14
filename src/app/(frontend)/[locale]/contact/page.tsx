@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 
-import { isLocale, storefrontCopy } from '../../locale'
+import { isLocale, locales, storefrontCopy } from '../../locale'
 
 const contactItalicFont = localFont({
   src: '../../fonts/CormorantGaramond-Italic-VariableFont_wght.ttf',
@@ -17,6 +17,10 @@ const contactItalicFont = localFont({
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const INSTAGRAM_URL = 'https://www.instagram.com/bogus.diamond/'
 const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61559385571267'
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }))
+}
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
