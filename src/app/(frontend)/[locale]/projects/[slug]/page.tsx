@@ -14,7 +14,7 @@ import type { Metadata } from 'next'
 import { createRouteMetadata, getSeoConfig } from '@/lib/seo'
 import type { Project } from '@/payload-types'
 
-const LINE_CONTACT_URL = 'https://lin.ee/7h3PA2g'
+const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`
 
 type StoneRecord = Record<string, unknown>

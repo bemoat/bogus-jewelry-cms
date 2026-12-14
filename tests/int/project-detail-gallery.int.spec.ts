@@ -103,7 +103,7 @@ describe('localized project detail and gallery routes', () => {
       expect(html).toContain(locale === 'th' ? 'เพชรธรรมชาติ' : 'Natural Diamond')
       expect(html).toContain('VS1')
       expect(html).toContain('Sapphire')
-      expect(html).toContain('href="https://lin.ee/7h3PA2g"')
+      expect(html).toContain('href="https://lin.ee/qiRJtnY"')
       expect(html).toContain('target="_blank"')
       expect(html).toContain('absolute inset-0 w-full h-full')
       expect(html).toContain('src="/api/media/file/cover.jpg"')
