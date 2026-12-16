@@ -1,18 +1,56 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export type GalleryImage = { url: string; width?: number | null; height?: number | null }
 
+function LightboxFrame({ children, title, ref }: {
+  children: React.ReactNode
+  title: string
+  ref: React.Ref<HTMLDivElement>
+}) {
+  const present = useIsPresent()
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      role={present ? 'dialog' : undefined}
+      aria-modal={present || undefined}
+      aria-label={present ? title : undefined}
+      inert={!present}
+      className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center select-none"
+    >
+      {children}
+    </motion.div>
+  )
+}
+
 interface GalleryGridClientProps {
   images: GalleryImage[]
   title: string
+  locale?: 'en' | 'th'
 }
 
-export default function GalleryGridClient({ images, title }: GalleryGridClientProps) {
+export default function GalleryGridClient({ images, title, locale = 'en' }: GalleryGridClientProps) {
+  const labels = locale === 'th'
+    ? { close: 'ปิดแกลเลอรี', prev: 'ภาพก่อนหน้า', next: 'ภาพถัดไป', open: 'เปิดภาพ' }
+    : { close: 'Close gallery', prev: 'Previous image', next: 'Next image', open: 'Open image' }
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const isOpen = lightboxIndex !== null
+
+  useEffect(() => {
+    if (!isOpen) return
+    closeButton.current?.focus()
+    const trigger = opener.current
+    return () => trigger?.focus()
+  }, [isOpen])
 
   const handlePrev = useCallback(() => {
     setLightboxIndex((prev) => (prev === null || prev === 0 ? images.length - 1 : prev - 1))
@@ -33,6 +71,18 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
         handlePrev()
       } else if (e.key === 'ArrowRight') {
         handleNext()
+      } else if (e.key === 'Tab') {
+        const buttons = dialogRef.current?.querySelectorAll('button')
+        if (!buttons?.length) return
+        const first = buttons[0]
+        const last = buttons[buttons.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
 
@@ -84,15 +134,20 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
             }
           >
             {row.map((item) => (
-              <motion.div
+              <motion.button
+                type="button"
+                aria-label={`${labels.open} ${item.originalIndex + 1}`}
                 key={`${item.image.url}-${item.originalIndex}`}
                 initial={{ y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                onClick={() => setLightboxIndex(item.originalIndex)}
-                className="relative overflow-hidden rounded-xl border border-stone-200/50 bg-[#eee5d5] cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
+                onClick={(event) => {
+                  opener.current = event.currentTarget
+                  setLightboxIndex(item.originalIndex)
+                }}
+                className="relative w-full overflow-hidden rounded-xl border border-stone-200/50 bg-[#eee5d5] cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
               >
-                <div className="relative w-full h-auto">
+                <span className="relative block w-full h-auto">
                   <img
                     src={item.image.url}
                     alt={`${title} gallery image ${item.originalIndex + 1}`}
@@ -103,9 +158,9 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
                     loading="lazy"
                   />
                   {/* Hover overlay indicator */}
-                  <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" />
-                </div>
-              </motion.div>
+                  <span className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" />
+                </span>
+              </motion.button>
             ))}
           </div>
         )
@@ -114,11 +169,9 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
       {/* ==== Fullscreen Lightbox Modal ==== */}
       <AnimatePresence>
         {lightboxIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center select-none"
+          <LightboxFrame
+            ref={dialogRef}
+            title={title}
           >
             {/* Header Details */}
             <div className="absolute top-4 left-6 z-55 text-stone-400 text-xs tracking-widest uppercase font-medium">
@@ -127,6 +180,9 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
 
             {/* Close Button */}
             <button
+              ref={closeButton}
+              type="button"
+              aria-label={labels.close}
               onClick={() => setLightboxIndex(null)}
               className="absolute top-4 right-6 z-55 p-3 rounded-full bg-stone-900/60 border border-stone-800 text-stone-300 hover:text-white hover:bg-stone-800 hover:scale-105 transition-all duration-300 cursor-pointer"
             >
@@ -135,6 +191,8 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
 
             {/* Prev Navigation Button */}
             <button
+              type="button"
+              aria-label={labels.prev}
               onClick={handlePrev}
               className="absolute left-4 md:left-8 z-55 p-3.5 rounded-full bg-stone-900/65 border border-stone-800 text-stone-300 hover:text-white hover:scale-105 transition-all duration-300 cursor-pointer"
             >
@@ -159,12 +217,14 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
 
             {/* Next Navigation Button */}
             <button
+              type="button"
+              aria-label={labels.next}
               onClick={handleNext}
               className="absolute right-4 md:right-8 z-55 p-3.5 rounded-full bg-stone-900/65 border border-stone-800 text-stone-300 hover:text-white hover:scale-105 transition-all duration-300 cursor-pointer"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
-          </motion.div>
+          </LightboxFrame>
         )}
       </AnimatePresence>
     </div>
