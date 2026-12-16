@@ -102,11 +102,12 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
   return (
     <div className="storefront-project-gallery min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100 text-slate-800">
       {/* ==== Fullscreen Hero Media Section ==== */}
-      <section className="relative h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-black">
+      <section className={hasVideo ? 'gallery-video-section' : 'relative h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-black'}>
         {/* Hero Video or Image */}
         <div className="absolute inset-0 z-0">
           {hasVideo ? (
-            <HeroVideo desktopVideoUrl={heroVideoUrl} mobileVideoUrl={heroVideoUrl} desktopPosterUrl={coverImageUrl} mobilePosterUrl={coverImageUrl} />
+            <HeroVideo desktopVideoUrl={heroVideoUrl} mobileVideoUrl={heroVideoUrl} desktopPosterUrl={coverImageUrl} mobilePosterUrl={coverImageUrl}
+              gallery={typeof project.heroVideo === 'object' && project.heroVideo ? { width: project.heroVideo.width, height: project.heroVideo.height } : {}} />
           ) : heroMediaUrl ? (
             <div className="relative w-full h-full bg-[#24201b]">
               <Image
@@ -125,11 +126,11 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
             </div>
           )}
           {/* Subtle overlay for text readability - mobile only */}
-          <div className="absolute inset-0 bg-black/10 z-10 md:hidden" />
+          <div className={hasVideo ? 'gallery-landscape-overlay absolute inset-0 bg-black/10 z-10 md:hidden' : 'absolute inset-0 bg-black/10 z-10 md:hidden'} />
         </div>
 
         {/* Scroll Indicator */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-pulse">
+        <div className={`${hasVideo ? 'gallery-landscape-indicator' : ''} absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-pulse`}>
           <div className="w-[1px] h-16 bg-gradient-to-b from-white to-transparent" />
         </div>
       </section>
