@@ -122,7 +122,7 @@ describe('localized project detail and gallery routes', () => {
       expect(html).toContain('src="/api/media/file/hero.mp4"')
       expect(html).toContain('poster="/api/media/file/cover.jpg"')
       expect(html).toContain('href="/' + locale + '/projects/41"')
-      expect(html).toContain('href="https://lin.ee/7h3PA2g"')
+      expect(html).toContain('href="https://lin.ee/qiRJtnY"')
       expect(html).toContain('src="/api/media/file/detail.jpg"')
       expect(html).toContain('src="/api/media/file/diagram.png"')
       expect(html).not.toContain('gallery image 3')

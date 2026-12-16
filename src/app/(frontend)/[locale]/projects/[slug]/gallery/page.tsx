@@ -12,7 +12,7 @@ import { ArrowLeft } from 'lucide-react'
 import GalleryGridClient from './GalleryGridClient'
 import { HeroVideo } from '@/app/(frontend)/[locale]/HeroVideo'
 
-const LINE_CONTACT_URL = 'https://lin.ee/7h3PA2g'
+const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`
 
 type ProjectTag = string | number | { id?: string | number; title?: string | null }
@@ -163,7 +163,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
             <h2 className="text-xs uppercase tracking-[0.2em] text-[#B19375] font-semibold mb-6">
               {locale === 'th' ? 'แกลเลอรีรูปภาพ' : 'Image Gallery'}
             </h2>
-            <GalleryGridClient images={masonryImages} title={project.title} />
+            <GalleryGridClient locale={locale} images={masonryImages} title={project.title} />
           </div>
         )}
 
