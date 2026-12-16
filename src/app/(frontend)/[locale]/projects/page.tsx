@@ -18,6 +18,8 @@ type ProjectCardData = {
   categoryId: number | string | null
   tags: string[]
   coverImage: string | null
+  coverWidth?: number | null
+  coverHeight?: number | null
   images: string[]
 }
 
@@ -99,6 +101,8 @@ export default async function ProjectsPage({ params }: PageProps) {
     categoryId: relationshipId(project.category),
     tags: project.tags?.map((tag) => relationshipTitle(tag)).filter(Boolean) || [],
     coverImage: mediaImageUrl(project.coverImage),
+    coverWidth: typeof project.coverImage === 'object' ? project.coverImage?.width : null,
+    coverHeight: typeof project.coverImage === 'object' ? project.coverImage?.height : null,
     images: project.images?.map((image) => mediaUrl(image)).filter(Boolean) || [],
   }))
 
@@ -110,7 +114,7 @@ export default async function ProjectsPage({ params }: PageProps) {
 
   return (
     <div className="storefront-projects min-h-screen bg-[#FDFBF7] selection:bg-yellow-100 pb-20">
-      <MasonryGallery locale={locale} projects={projects} categories={categories} tags={tags} />
+      <MasonryGallery locale={locale} projects={projects} categories={categories} tags={tags} prioritizeFirst />
     </div>
   )
 }

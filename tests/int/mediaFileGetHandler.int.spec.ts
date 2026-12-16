@@ -1,6 +1,32 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { withLocalMediaFileRangeFallback } from '../../src/lib/payload/mediaFileGetHandler'
+import { withLocalMediaFileRangeFallback, withPublicImageCache } from '../../src/lib/payload/mediaFileGetHandler'
+
+describe('public media image caching', () => {
+  const request = new Request('http://localhost/api/media/file/ring.webp')
+
+  it('caches successful image responses briefly without changing their body', async () => {
+    const handler = withPublicImageCache(async () => new Response('image bytes', {
+      headers: { 'Content-Type': 'image/webp' },
+    }))
+    const response = await handler(request, {})
+    expect(response.headers.get('cache-control')).toBe('public, max-age=60')
+    expect(await response.text()).toBe('image bytes')
+  })
+
+  it('preserves existing cache policy and leaves errors, video and cookies uncached', async () => {
+    for (const [status, headers, expected] of [
+      [200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' }, 'private, no-store'],
+      [404, { 'Content-Type': 'image/jpeg' }, null],
+      [200, { 'Content-Type': 'video/mp4' }, null],
+      [200, { 'Content-Type': 'image/jpeg', 'Set-Cookie': 'session=test' }, null],
+    ] as const) {
+      const response = await withPublicImageCache(async () => new Response('body', { status, headers }))(request, {})
+      expect(response.headers.get('cache-control')).toBe(expected)
+      expect(response.status).toBe(status)
+    }
+  })
+})
 
 describe('withLocalMediaFileRangeFallback', () => {
   it('removes range requests only in local development', async () => {

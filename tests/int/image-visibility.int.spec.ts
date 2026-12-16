@@ -29,9 +29,30 @@ describe('project image visibility before hydration', () => {
 
   it('renders every gallery image without an invisible entrance state', () => {
     const images = renderImages(React.createElement(GalleryGridClient, { title: 'Sapphire Ring', images: [
-      '/api/media/file/front.jpg', '/api/media/file/side.jpg',
+      { url: '/api/media/file/front.jpg' }, { url: '/api/media/file/side.jpg' },
     ] }))
     expect(images).toHaveLength(2)
     expect(images.every((image) => !hasHiddenAncestor(image))).toBe(true)
+  })
+
+  it('reserves gallery dimensions from media metadata', () => {
+    const [image] = renderImages(React.createElement(GalleryGridClient, {
+      title: 'Sapphire Ring',
+      images: [{ url: '/api/media/file/front.webp', width: 2364, height: 1848 }],
+    }))
+    expect(image.getAttribute('width')).toBe('2364')
+    expect(image.getAttribute('height')).toBe('1848')
+    expect(image.getAttribute('loading')).toBe('lazy')
+  })
+
+  it('requests the leading listing image eagerly when prioritized', () => {
+    const [image] = renderImages(React.createElement(ProjectCard, {
+      locale: 'en', priority: true,
+      project: { id: 1, title: 'Sapphire Ring', category: 'Rings', coverImage: '/api/media/file/front.webp', coverWidth: 2364, coverHeight: 1848 },
+    }))
+    expect(image.getAttribute('loading')).toBe('eager')
+    expect(image.getAttribute('fetchpriority')).toBe('high')
+    expect(image.getAttribute('width')).toBe('2364')
+    expect(image.getAttribute('height')).toBe('1848')
   })
 })

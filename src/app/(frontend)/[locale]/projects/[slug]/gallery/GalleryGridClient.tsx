@@ -4,8 +4,10 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 
+export type GalleryImage = { url: string; width?: number | null; height?: number | null }
+
 interface GalleryGridClientProps {
-  images: string[]
+  images: GalleryImage[]
   title: string
 }
 
@@ -42,7 +44,7 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
 
   // Structure the images into alternating rows of 1 and 2 images for desktop
   interface GalleryItem {
-    url: string
+    image: GalleryImage
     originalIndex: number
   }
 
@@ -51,17 +53,17 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
   let isFullWidthRow = true
   while (i < images.length) {
     if (isFullWidthRow) {
-      rows.push([{ url: images[i], originalIndex: i }])
+      rows.push([{ image: images[i], originalIndex: i }])
       i += 1
     } else {
       if (i + 1 < images.length) {
         rows.push([
-          { url: images[i], originalIndex: i },
-          { url: images[i + 1], originalIndex: i + 1 },
+          { image: images[i], originalIndex: i },
+          { image: images[i + 1], originalIndex: i + 1 },
         ])
         i += 2
       } else {
-        rows.push([{ url: images[i], originalIndex: i }])
+        rows.push([{ image: images[i], originalIndex: i }])
         i += 1
       }
     }
@@ -83,18 +85,21 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
           >
             {row.map((item) => (
               <motion.div
-                key={`${item.url}-${item.originalIndex}`}
+                key={`${item.image.url}-${item.originalIndex}`}
                 initial={{ y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
                 onClick={() => setLightboxIndex(item.originalIndex)}
-                className="relative overflow-hidden rounded-xl border border-stone-200/50 bg-white/50 cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
+                className="relative overflow-hidden rounded-xl border border-stone-200/50 bg-[#eee5d5] cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
               >
                 <div className="relative w-full h-auto">
                   <img
-                    src={item.url}
+                    src={item.image.url}
                     alt={`${title} gallery image ${item.originalIndex + 1}`}
-                    className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                    width={item.image.width && item.image.height ? item.image.width : undefined}
+                    height={item.image.width && item.image.height ? item.image.height : undefined}
+                    style={{ aspectRatio: item.image.width && item.image.height ? undefined : 'auto 4 / 3' }}
+                    className="block w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
                   {/* Hover overlay indicator */}
@@ -146,7 +151,7 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
               className="relative max-w-5xl max-h-[80vh] aspect-auto w-[90%] flex items-center justify-center"
             >
               <img
-                src={images[lightboxIndex]}
+                src={images[lightboxIndex].url}
                 alt={`${title} fullscreen image`}
                 className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
               />
