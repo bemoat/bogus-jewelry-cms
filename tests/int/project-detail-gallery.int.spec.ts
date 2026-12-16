@@ -182,32 +182,35 @@ describe('localized project detail and gallery routes', () => {
     expect(html).not.toContain('/api/media/file/not-a-video.jpg')
   })
 
+  it('rejects noncanonical project IDs before querying the CMS', async () => {
+    usePayloadProject()
+    for (const slug of ['041', '0', '1e2', '9007199254740992']) {
+      await expect(detailMetadata({ params: Promise.resolve({ locale: 'en', slug }) })).rejects.toBeInstanceOf(RouteNotFound)
+      await expect(galleryMetadata({ params: Promise.resolve({ locale: 'en', slug }) })).rejects.toBeInstanceOf(RouteNotFound)
+    }
+    expect(getPayloadMock).not.toHaveBeenCalled()
+  })
+
   it('returns not-found behavior for missing projects on both routes', async () => {
     usePayloadProject({ missing: true })
     await expect(ProjectDetailPage({ params: Promise.resolve({ locale: 'en', slug: '999' }) })).rejects.toBeInstanceOf(RouteNotFound)
     await expect(ProjectGalleryPage({ params: Promise.resolve({ locale: 'th', slug: '999' }) })).rejects.toBeInstanceOf(RouteNotFound)
   })
 
-  it('keeps project metadata no-indexed even when indexing is enabled globally', async () => {
+  it('indexes complete project details while keeping galleries out of search', async () => {
     usePayloadProject()
     vi.stubEnv('SEO_INDEXING_ENABLED', 'true')
     vi.stubEnv('SITE_URL', 'https://shop.bemoat.com')
     vi.stubEnv('SITE_NAME', 'BOGUS Jewelry')
-    vi.stubEnv('SITE_DESCRIPTION', 'Custom jewelry')
-
-    const localizedDetailMetadata = await detailMetadata({ params: Promise.resolve({ locale: 'th', slug: '41' }) })
-    expect(localizedDetailMetadata.title).toEqual({ absolute: 'แหวนไพลิน | BOGUS Jewelry' })
-    const localizedGalleryMetadata = await galleryMetadata({ params: Promise.resolve({ locale: 'th', slug: '41' }) })
-    expect(localizedGalleryMetadata.title).toEqual({ absolute: 'แหวนไพลิน แกลเลอรี | BOGUS Jewelry' })
-
-    for (const metadata of [
-      await detailMetadata({ params: Promise.resolve({ locale: 'en', slug: '41' }) }),
-      await galleryMetadata({ params: Promise.resolve({ locale: 'en', slug: '41' }) }),
-    ]) {
-      expect(metadata.robots).toEqual({ index: false, follow: false })
-      expect(metadata.alternates).toBeUndefined()
-      expect(metadata.openGraph).toBeUndefined()
-      expect(metadata.twitter).toBeUndefined()
-    }
+    const detail = await detailMetadata({ params: Promise.resolve({ locale: 'th', slug: '41' }) })
+    expect(detail.title).toEqual({ absolute: 'แหวนไพลิน | BOGUS Jewelry' })
+    expect(detail.robots).toEqual({ index: true, follow: true })
+    expect(detail.alternates).toEqual({
+      canonical: 'https://shop.bemoat.com/th/projects/41',
+      languages: { en: 'https://shop.bemoat.com/en/projects/41', th: 'https://shop.bemoat.com/th/projects/41' },
+    })
+    const gallery = await galleryMetadata({ params: Promise.resolve({ locale: 'th', slug: '41' }) })
+    expect(gallery.robots).toEqual({ index: false, follow: false })
+    expect(gallery.alternates).toBeUndefined()
   })
 })

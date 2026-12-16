@@ -9,6 +9,8 @@ import { StorefrontNavbar } from '../navbar'
 import { HomepageLoadingExperience } from './HomepageLoadingExperience'
 import '../styles.css'
 
+export const dynamic = 'force-dynamic'
+
 const headingFont = localFont({
   src: '../fonts/CormorantGaramond-VariableFont_wght.ttf',
   weight: '300 700',
@@ -18,8 +20,8 @@ const headingFont = localFont({
 })
 
 const seo = getSeoConfig()
-const description = seo.description || 'A blank template using Payload in a Next.js app.'
-const siteName = seo.siteName || 'Payload Blank Template'
+const description = seo.description || 'Bespoke jewelry and gemstone designs by BOGUS Jewelry.'
+const siteName = seo.siteName || 'BOGUS Jewelry'
 
 export const metadata: Metadata = {
   description,

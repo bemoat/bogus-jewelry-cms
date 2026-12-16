@@ -13,6 +13,7 @@ interface Project {
   categoryId: number | string | null
   tags?: string[]
   coverImage: string | null
+  coverAlt?: string
   coverWidth?: number | null
   coverHeight?: number | null
   images: string[]

@@ -4,7 +4,7 @@ export function GET(request: Request) {
   const { search } = new URL(request.url)
 
   return new Response(null, {
-    status: 307,
+    status: 308,
     headers: { Location: `/${defaultLocale}${search}` },
   })
 }

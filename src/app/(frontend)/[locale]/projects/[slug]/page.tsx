@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import configPromise from '@/payload.config'
 import { notFound } from 'next/navigation'
+import { isProjectRouteId } from '@/lib/projects/projectRouteId'
 import { ArrowLeft } from 'lucide-react'
 import ProjectImageCarousel, { type ProjectGalleryItem } from '@/components/features/ProjectImageCarousel'
 import { translateSpec } from '@/utils/specs-i18n'
@@ -11,7 +12,7 @@ import { formatEnglishColoredStoneDisplay, formatEnglishDiamondStoneDisplay } fr
 import { renderEnglishStackedStoneLines } from '@/lib/projects/renderEnglishStackedStoneLines'
 import { GEMSTONE_CONSTANTS } from '@/constants/gemstones'
 import type { Metadata } from 'next'
-import { createRouteMetadata, getSeoConfig } from '@/lib/seo'
+import { createRouteMetadata, getSeoConfig, publicMediaUrl, projectStructuredData, serializeJsonLd } from '@/lib/seo'
 import type { Project } from '@/payload-types'
 
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
@@ -37,29 +38,30 @@ interface PageProps {
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
-  const { slug, locale: localeParam } = await props.params
-  if (!isLocale(localeParam)) notFound()
+  const { slug, locale } = await props.params
+  if (!isLocale(locale) || !isProjectRouteId(slug)) notFound()
   const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'projects',
-    where: { id: { equals: slug } },
-    locale: localeParam,
-    depth: 2,
-    limit: 1,
-    overrideAccess: true,
-  })
-  const project = result.docs[0]
-  if (!project) return { title: localeParam === 'th' ? 'ไม่พบผลงาน | BOGUS Jewelry' : 'Not Found | BOGUS Jewelry', robots: { index: false, follow: false } }
-
-  return createRouteMetadata(
-    {
-      path: `/${localeParam}/projects/${slug}`,
-      title: project.title,
-      description: project.description?.slice(0, 160) || (localeParam === 'th' ? `ชมผลงานเครื่องประดับสั่งทำ ${project.title} จาก BOGUS Jewelry` : `Discover the custom-made ${project.title} by BOGUS Jewelry.`),
-      publicReady: false,
-    },
-    getSeoConfig(),
-  )
+  const findTranslation = async (language: Locale) => {
+    const result = await payload.find({
+      collection: 'projects', where: { id: { equals: slug } }, locale: language,
+      fallbackLocale: false, depth: 1, limit: 1, overrideAccess: true,
+    })
+    return result.docs[0]
+  }
+  const [project, other] = await Promise.all([findTranslation(locale), findTranslation(locale === 'en' ? 'th' : 'en')])
+  if (!project) notFound()
+  const ready = Boolean(project.title?.trim() && project.description?.trim())
+  const config = getSeoConfig()
+  return createRouteMetadata({
+    path: '/' + locale + '/projects/' + slug,
+    title: project.title || 'BOGUS Jewelry',
+    description: project.description?.trim().slice(0, 160) || undefined,
+    publicReady: ready,
+    image: publicMediaUrl(project.coverImage, config),
+    ...(ready && other?.title?.trim() && other.description?.trim() ? {
+      languages: { en: '/en/projects/' + slug, th: '/th/projects/' + slug },
+    } : {}),
+  }, config)
 }
 
 export default async function ProjectDetailPage(props: PageProps) {
@@ -68,6 +70,7 @@ export default async function ProjectDetailPage(props: PageProps) {
   if (!isLocale(localeParam)) {
     notFound()
   }
+  if (!isProjectRouteId(slug)) notFound()
   const locale: Locale = localeParam
 
   const payload = await getPayload({ config: configPromise })
@@ -354,8 +357,15 @@ export default async function ProjectDetailPage(props: PageProps) {
     )
   }
 
+  const seoConfig = getSeoConfig()
+  const structuredData = project.description?.trim() && projectStructuredData(
+    '/' + locale + '/projects/' + slug, project.title, project.description,
+    publicMediaUrl(project.coverImage, seoConfig), seoConfig,
+  )
+
   return (
     <div className="storefront-project-detail min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100">
+      {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />}
       <div className="container mx-auto px-4 pt-24 pb-8 max-w-7xl">
         {/* ==== Header / Back Navigation ==== */}
         <nav aria-label="Back" className="mb-4 pt-2 md:pt-6">

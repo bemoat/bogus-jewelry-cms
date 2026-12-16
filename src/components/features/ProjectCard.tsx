@@ -14,6 +14,7 @@ interface ProjectCardProps {
     category: string
     tags?: string[]
     coverImage: string | null
+    coverAlt?: string
     coverWidth?: number | null
     coverHeight?: number | null
   }
@@ -28,7 +29,7 @@ const ProjectCard = ({ locale, project, priority = false }: ProjectCardProps) =>
         {project.coverImage ? (
           <Image
             src={project.coverImage}
-            alt={project.title}
+            alt={project.coverAlt || project.title}
             width={project.coverWidth && project.coverHeight ? project.coverWidth : 500}
             height={project.coverWidth && project.coverHeight ? project.coverHeight : 600}
             className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
