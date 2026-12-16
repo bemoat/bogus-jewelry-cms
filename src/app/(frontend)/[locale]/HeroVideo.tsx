@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 
 import { useHomepageMediaReadiness } from './HomepageLoadingExperience'
 
@@ -10,6 +11,7 @@ type HeroVideoProps = {
   desktopPosterUrl?: string | null
   mobilePosterUrl?: string | null
   homepage?: boolean
+  gallery?: { width?: number | null; height?: number | null }
 }
 
 export function HeroVideo({
@@ -18,7 +20,9 @@ export function HeroVideo({
   desktopPosterUrl,
   mobilePosterUrl,
   homepage = false,
+  gallery,
 }: HeroVideoProps) {
+  const [videoDimensions, setVideoDimensions] = useState<{ url: string; width: number; height: number } | null>(null)
   const [isMobile, setIsMobile] = useState<boolean | null>(null)
   const [playbackGeneration, setPlaybackGeneration] = useState(0)
   const [playingSelection, setPlayingSelection] = useState<{
@@ -34,6 +38,15 @@ export function HeroVideo({
   const activeVideoUrl = isMobile === null ? null : isMobile ? mobileVideoUrl : desktopVideoUrl
   const activePosterUrl =
     isMobile === true ? mobilePosterUrl || desktopPosterUrl : desktopPosterUrl || mobilePosterUrl
+  const dimensions = videoDimensions && videoDimensions.url === activeVideoUrl ? videoDimensions : gallery
+  const width = dimensions?.width
+  const height = dimensions?.height
+  const orientation = width && height && width > 0 && height > 0
+    ? width < height ? 'portrait' : 'landscape'
+    : 'unknown'
+  const galleryStyle = gallery && width && height && width > 0 && height > 0
+    ? { '--gallery-video-ratio': `${width} / ${height}` } as CSSProperties
+    : undefined
   const videoFailed = Boolean(
     activeVideoUrl && failedSelection?.url === activeVideoUrl && failedSelection.generation === playbackGeneration,
   )
@@ -76,7 +89,12 @@ export function HeroVideo({
   }, [activePosterUrl])
 
   return (
-    <section className="storefront-hero-video" aria-label="Bogus Jewelry">
+    <section
+      className={gallery ? 'storefront-hero-video gallery-video-hero' : 'storefront-hero-video'}
+      data-orientation={gallery ? orientation : undefined}
+      style={galleryStyle}
+      aria-label="Bogus Jewelry"
+    >
       {activeVideoUrl && !videoFailed && (
         <video
           key={activeVideoUrl}
@@ -86,7 +104,13 @@ export function HeroVideo({
           loop
           muted
           playsInline
-          preload="none"
+          preload={gallery ? 'metadata' : 'none'}
+          onLoadedMetadata={gallery ? (event) => {
+            const { videoWidth, videoHeight } = event.currentTarget
+            if (videoWidth > 0 && videoHeight > 0) {
+              setVideoDimensions({ url: activeVideoUrl, width: videoWidth, height: videoHeight })
+            }
+          } : undefined}
           onPlaying={() => setPlayingSelection({ url: activeVideoUrl, generation: playbackGeneration })}
           onError={() => setFailedSelection({ url: activeVideoUrl, generation: playbackGeneration })}
           aria-hidden="true"

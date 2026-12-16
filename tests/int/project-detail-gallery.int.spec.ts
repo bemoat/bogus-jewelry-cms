@@ -117,7 +117,7 @@ describe('localized project detail and gallery routes', () => {
     usePayloadProject()
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
-      expect(html).toContain('h-[100dvh]')
+      expect(html).toContain('gallery-video-section')
       expect(html).toContain('animate-pulse')
       expect(html).toContain('src="/api/media/file/hero.mp4"')
       expect(html).toContain('poster="/api/media/file/cover.jpg"')
