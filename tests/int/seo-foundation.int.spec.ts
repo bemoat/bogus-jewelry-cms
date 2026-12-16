@@ -222,11 +222,11 @@ describe('SEO foundation', () => {
     })
   })
 
-  it('publishes no sitemap entries or sitemap declaration for the blank homepage', () => {
-    vi.stubEnv('SEO_INDEXING_ENABLED', 'true')
+  it('publishes no sitemap entries or sitemap declaration when indexing is disabled', async () => {
+    vi.stubEnv('SEO_INDEXING_ENABLED', 'false')
     vi.stubEnv('SITE_URL', 'https://tenant.bemoat.com')
 
-    expect(sitemap()).toEqual([])
+    expect(await sitemap()).toEqual([])
     expect(robots().sitemap).toBeUndefined()
   })
 })

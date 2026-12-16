@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
+import { isProjectRouteId } from '@/lib/projects/projectRouteId'
 import { isLocale, type Locale } from '@/app/(frontend)/locale'
 import { createRouteMetadata, getSeoConfig } from '@/lib/seo'
 import type { Metadata } from 'next'
@@ -25,7 +26,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale: localeParam, slug } = await params
-  if (!isLocale(localeParam)) notFound()
+  if (!isLocale(localeParam) || !isProjectRouteId(slug)) notFound()
   const payload = await getPayload({ config })
   const { docs } = await payload.find({ collection: 'projects', where: { id: { equals: slug } }, depth: 2, locale: localeParam, limit: 1, overrideAccess: true })
   const project = docs[0]
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProjectGalleryPage({ params }: PageProps) {
   const { slug, locale: localeParam } = await params
-  if (!isLocale(localeParam)) {
+  if (!isLocale(localeParam) || !isProjectRouteId(slug)) {
     notFound()
   }
   const locale: Locale = localeParam

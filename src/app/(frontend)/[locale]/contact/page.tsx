@@ -1,3 +1,4 @@
+import { createRouteMetadata, getSeoConfig, storefrontLanguages } from '@/lib/seo'
 import localFont from 'next/font/local'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -17,6 +18,18 @@ const contactItalicFont = localFont({
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const INSTAGRAM_URL = 'https://www.instagram.com/bogus.diamond/'
 const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61559385571267'
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  if (!isLocale(locale)) notFound()
+  return createRouteMetadata({
+    path: '/' + locale + '/contact',
+    title: storefrontCopy[locale].contactLink,
+    description: locale === 'th' ? 'ติดต่อ BOGUS Jewelry เพื่อสอบถามงานเครื่องประดับสั่งทำ' : 'Contact BOGUS Jewelry to inquire about bespoke jewelry.',
+    publicReady: true,
+    languages: storefrontLanguages('/contact'),
+  }, getSeoConfig())
+}
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -41,8 +54,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           priority
         />
         <span className="storefront-contact-divider" aria-hidden="true" />
-        <h1 className={`${contactItalicFont.variable} storefront-contact-heading`} lang="en">
-          Contact Us
+        <h1 className={`${contactItalicFont.variable} storefront-contact-heading`} >
+          {copy.contactLink}
         </h1>
         <nav className="storefront-contact-actions" aria-label={copy.contactChannels}>
           <a

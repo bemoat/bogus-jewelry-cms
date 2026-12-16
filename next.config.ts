@@ -2,6 +2,7 @@ import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  htmlLimitedBots: /.*/,
   images: {
     localPatterns: [
       {
@@ -10,7 +11,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    if (process.env.CLOUDFLARE_ENV !== 'dev') return []
+    if (process.env.CLOUDFLARE_ENV !== 'dev' && process.env.NODE_ENV !== 'development') return []
 
     return [
       {

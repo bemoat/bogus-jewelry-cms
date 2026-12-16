@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HeroVideo } from '../../src/app/(frontend)/[locale]/HeroVideo'
 import { HomepageLoadingExperience } from '../../src/app/(frontend)/[locale]/HomepageLoadingExperience'
-import StorefrontLoading from '../../src/app/(frontend)/[locale]/loading'
+import StorefrontLoading from '../../src/app/(frontend)/[locale]/StorefrontLoading'
 
 vi.mock('next/image', () => ({
   default: ({ unoptimized: _unoptimized, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { unoptimized?: boolean }) =>

@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 
 import config from '@/payload.config'
 import type { Category, Media, Project, Tag } from '@/payload-types'
-import { createRouteMetadata, getSeoConfig } from '@/lib/seo'
+import { createRouteMetadata, getSeoConfig, storefrontLanguages } from '@/lib/seo'
 import { isLocale, storefrontCopy } from '../../locale'
 import MasonryGallery from '@/components/features/MasonryGallery'
 
@@ -18,6 +18,7 @@ type ProjectCardData = {
   categoryId: number | string | null
   tags: string[]
   coverImage: string | null
+  coverAlt?: string
   coverWidth?: number | null
   coverHeight?: number | null
   images: string[]
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       path: `/${locale}/projects`,
       title: copy.projects,
       description: copy.projectsDescription,
-      publicReady: false,
+      publicReady: true,
+      languages: storefrontLanguages('/projects'),
     },
     getSeoConfig(),
   )
@@ -101,6 +103,7 @@ export default async function ProjectsPage({ params }: PageProps) {
     categoryId: relationshipId(project.category),
     tags: project.tags?.map((tag) => relationshipTitle(tag)).filter(Boolean) || [],
     coverImage: mediaImageUrl(project.coverImage),
+    coverAlt: typeof project.coverImage === 'object' ? project.coverImage?.alt?.trim() : undefined,
     coverWidth: typeof project.coverImage === 'object' ? project.coverImage?.width : null,
     coverHeight: typeof project.coverImage === 'object' ? project.coverImage?.height : null,
     images: project.images?.map((image) => mediaUrl(image)).filter(Boolean) || [],
@@ -114,6 +117,7 @@ export default async function ProjectsPage({ params }: PageProps) {
 
   return (
     <div className="storefront-projects min-h-screen bg-[#FDFBF7] selection:bg-yellow-100 pb-20">
+      <h1 className="storefront-visually-hidden">{storefrontCopy[locale].projects}</h1>
       <MasonryGallery locale={locale} projects={projects} categories={categories} tags={tags} prioritizeFirst />
     </div>
   )

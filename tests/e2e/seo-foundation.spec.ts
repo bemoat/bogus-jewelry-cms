@@ -10,9 +10,9 @@ test('serves fail-closed homepage metadata and truthful discovery routes', async
   const homepage = await page.goto('http://localhost:3000/')
 
   expect(homepage?.ok()).toBe(true)
-  const expectedTitle = process.env.SITE_NAME ? `Home | ${process.env.SITE_NAME}` : 'Home'
-  const expectedDescription =
-    process.env.SITE_DESCRIPTION || 'A blank template using Payload in a Next.js app.'
+  const siteName = process.env.SITE_NAME?.trim() || 'BOGUS Jewelry'
+  const expectedTitle = `Bespoke Jewelry | ${siteName}`
+  const expectedDescription = 'Explore bespoke jewelry and gemstone designs by BOGUS Jewelry.'
   await expect(page).toHaveTitle(expectedTitle)
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
@@ -29,11 +29,8 @@ test('serves fail-closed homepage metadata and truthful discovery routes', async
   expect(robotsResponse.headers()['content-type']).toContain('text/plain')
   const robotsText = await robotsResponse.text()
   expect(robotsText).toContain('User-Agent: *')
-  expect(robotsText).toContain('Allow: /')
-  expect(robotsText).toContain('Disallow: /admin')
-  expect(robotsText).toContain('Disallow: /admin/')
-  expect(robotsText).toContain('Disallow: /api')
-  expect(robotsText).toContain('Disallow: /api/')
+  expect(robotsText).toContain('Disallow: /')
+  expect(robotsText).not.toContain('Allow:')
   expect(robotsText).not.toContain('Sitemap:')
 
   const sitemapResponse = await request.get('http://localhost:3000/sitemap.xml')
@@ -102,8 +99,8 @@ test('persists Admin SEO settings and applies them to homepage metadata', async 
     await siteTitle.fill('   ')
     await save()
     await homepage.reload()
-    const siteName = process.env.SITE_NAME?.trim()
-    await expect(homepage).toHaveTitle(siteName ? `Home | ${siteName}` : 'Home')
+    const siteName = process.env.SITE_NAME?.trim() || 'BOGUS Jewelry'
+    await expect(homepage).toHaveTitle(`Bespoke Jewelry | ${siteName}`)
     await expect(descriptionTag).toHaveAttribute('content', description)
 
     await metaDescription.fill('')
@@ -111,7 +108,7 @@ test('persists Admin SEO settings and applies them to homepage metadata', async 
     await homepage.reload()
     await expect(descriptionTag).toHaveAttribute(
       'content',
-      process.env.SITE_DESCRIPTION?.trim() || 'A blank template using Payload in a Next.js app.',
+      'Explore bespoke jewelry and gemstone designs by BOGUS Jewelry.',
     )
   } finally {
     await homepage.close()

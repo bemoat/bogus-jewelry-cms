@@ -5,6 +5,8 @@ export type SeoRoute = {
   title?: string
   description?: string
   publicReady?: boolean
+  languages?: Record<string, string>
+  image?: string
 }
 
 export type SeoConfig = {
@@ -89,7 +91,7 @@ function configuredUrl(value: string | undefined, originOnly = false): URL | und
 }
 
 export function getSeoConfig(env: Partial<NodeJS.ProcessEnv> = process.env): SeoConfig {
-  const indexingEnabled = env.SEO_INDEXING_ENABLED === 'true'
+  const indexingEnabled = env.SEO_INDEXING_ENABLED === 'true' && env.CLOUDFLARE_ENV !== 'dev'
   const siteUrl = configuredUrl(env.SITE_URL, true)
 
   if (indexingEnabled && !siteUrl) {
@@ -97,8 +99,8 @@ export function getSeoConfig(env: Partial<NodeJS.ProcessEnv> = process.env): Seo
   }
 
   return {
-    siteName: env.SITE_NAME?.trim() ?? '',
-    description: env.SITE_DESCRIPTION?.trim() ?? '',
+    siteName: env.SITE_NAME?.trim() || (env === process.env ? 'BOGUS Jewelry' : ''),
+    description: env.SITE_DESCRIPTION?.trim() || (env === process.env ? 'Bespoke jewelry and gemstone designs by BOGUS Jewelry.' : ''),
     locale: env.SITE_LOCALE?.trim() || 'en_US',
     language: env.SITE_LANGUAGE?.trim() || 'en',
     siteUrl,
@@ -123,7 +125,14 @@ export function createRouteMetadata(route: SeoRoute, config: SeoConfig): Metadat
   return {
     ...(documentTitle ? { title: { absolute: documentTitle } } : {}),
     ...(description ? { description } : {}),
-    ...(indexable ? { alternates: { canonical: canonical?.toString() } } : {}),
+    ...(indexable && canonical && config.siteUrl ? {
+      alternates: {
+        canonical: canonical.toString(),
+        ...(route.languages ? { languages: Object.fromEntries(
+          Object.entries(route.languages).map(([lang, path]) => [lang, routeCanonical(path, config.siteUrl!).toString()]),
+        ) } : {}),
+      },
+    } : {}),
     robots: { index: indexable, follow: indexable },
     ...(indexable && canonical && socialTitle && description
       ? {
@@ -132,15 +141,15 @@ export function createRouteMetadata(route: SeoRoute, config: SeoConfig): Metadat
             description,
             type: 'website' as const,
             url: canonical.toString(),
-            locale: config.locale,
+            locale: route.path.startsWith('/th') ? 'th_TH' : route.path.startsWith('/en') ? 'en_US' : config.locale,
             ...(config.siteName ? { siteName: config.siteName } : {}),
-            ...(config.socialImage ? { images: [config.socialImage.toString()] } : {}),
+            ...(route.image || config.socialImage ? { images: [route.image || config.socialImage!.toString()] } : {}),
           },
           twitter: {
-            card: config.socialImage ? ('summary_large_image' as const) : ('summary' as const),
+            card: route.image || config.socialImage ? ('summary_large_image' as const) : ('summary' as const),
             title: socialTitle,
             description,
-            ...(config.socialImage ? { images: [config.socialImage.toString()] } : {}),
+            ...(route.image || config.socialImage ? { images: [route.image || config.socialImage!.toString()] } : {}),
           },
         }
       : {}),
@@ -181,6 +190,50 @@ export function getHomepageStructuredData(
   }
 }
 
-export function serializeJsonLd(value: WebSiteJsonLd): string {
+export function serializeJsonLd(value: object): string {
   return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+export function storefrontLanguages(path = '') {
+  return { en: '/en' + path, th: '/th' + path }
+}
+
+export function publicMediaUrl(value: unknown, config: SeoConfig): string | undefined {
+  if (!config.siteUrl || !value || typeof value !== 'object' || !('url' in value)) return
+  const url = value.url
+  if (typeof url !== 'string' || !url.startsWith('/api/media/file/')) return
+  return new URL(url, config.siteUrl).toString()
+}
+
+export function projectStructuredData(
+  path: string,
+  title: string,
+  description: string | null | undefined,
+  image: string | undefined,
+  config: SeoConfig,
+) {
+  if (!config.indexingEnabled || !config.siteUrl) return undefined
+  const url = routeCanonical(path, config.siteUrl).toString()
+  const locale = path.startsWith('/th/') ? 'th' : 'en'
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CreativeWork',
+        '@id': url + '#project',
+        name: title,
+        url,
+        ...(description ? { description } : {}),
+        ...(image ? { image } : {}),
+        creator: { '@type': 'Organization', name: 'BOGUS Jewelry', url: config.siteUrl.toString() },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'th' ? 'ผลงานของเรา' : 'Bespoke Jewelry Portfolio', item: routeCanonical('/' + locale + '/projects', config.siteUrl).toString() },
+          { '@type': 'ListItem', position: 2, name: title, item: url },
+        ],
+      },
+    ],
+  }
 }

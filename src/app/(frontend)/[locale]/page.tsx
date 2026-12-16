@@ -9,6 +9,7 @@ import {
   getHomepageStructuredData,
   getSeoConfig,
   serializeJsonLd,
+  storefrontLanguages,
 } from '@/lib/seo'
 import { isLocale, storefrontCopy } from '../locale'
 import MasonryGallery from '@/components/features/MasonryGallery'
@@ -24,6 +25,7 @@ type FeaturedProject = {
   categoryId: number | string | null
   tags: string[]
   coverImage: string | null
+  coverAlt?: string
   coverWidth?: number | null
   coverHeight?: number | null
   images: string[]
@@ -55,25 +57,28 @@ export async function generateMetadata({ params }: HomeProps) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
-  const metadata = createRouteMetadata(
-    { path: `/${locale}`, title: storefrontCopy[locale].home, publicReady: false },
-    getSeoConfig(),
-  )
+  let title = locale === 'th' ? 'เครื่องประดับสั่งทำ' : 'Bespoke Jewelry'
+  let description = locale === 'th'
+    ? 'สำรวจผลงานเครื่องประดับสั่งทำและอัญมณีจาก BOGUS Jewelry'
+    : 'Explore bespoke jewelry and gemstone designs by BOGUS Jewelry.'
+  let customTitle: string | undefined
 
-  try {
-    const payload = await getPayload({ config })
-    const settings = await payload.findGlobal({ slug: 'seo-settings', overrideAccess: true })
-    const title = settings.siteTitle?.trim()
-    const description = settings.metaDescription?.trim()
-
-    return {
-      ...metadata,
-      ...(title ? { title: { absolute: title } } : {}),
-      ...(description ? { description } : {}),
+  if (locale === 'en') {
+    try {
+      const payload = await getPayload({ config })
+      const settings = await payload.findGlobal({ slug: 'seo-settings', overrideAccess: true })
+      customTitle = settings.siteTitle?.trim() || undefined
+      title = customTitle || title
+      description = settings.metaDescription?.trim() || description
+    } catch {
+      // Keep the localized defaults when CMS settings are unavailable.
     }
-  } catch {
-    return metadata
   }
+
+  const metadata = createRouteMetadata({
+    path: '/' + locale, title, description, publicReady: true, languages: storefrontLanguages(),
+  }, getSeoConfig())
+  return customTitle ? { ...metadata, title: { absolute: customTitle } } : metadata
 }
 
 export default async function HomePage({ params }: HomeProps) {
@@ -109,6 +114,7 @@ export default async function HomePage({ params }: HomeProps) {
     categoryId: relationshipId(project.category),
     tags: project.tags?.map((tag) => relationshipTitle(tag)).filter(Boolean) || [],
     coverImage: mediaImageUrl(project.coverImage),
+    coverAlt: typeof project.coverImage === 'object' ? project.coverImage?.alt?.trim() : undefined,
     coverWidth: typeof project.coverImage === 'object' ? project.coverImage?.width : null,
     coverHeight: typeof project.coverImage === 'object' ? project.coverImage?.height : null,
     images: project.images?.map((image) => mediaUrl(image)).filter(Boolean) || [],
@@ -118,7 +124,7 @@ export default async function HomePage({ params }: HomeProps) {
     if (!media || typeof media !== 'object' || !('url' in media)) return null
     return typeof media.url === 'string' ? media.url : null
   }
-  const structuredData = getHomepageStructuredData(false, getSeoConfig())
+  const structuredData = getHomepageStructuredData(true, getSeoConfig())
 
   return (
     <>
@@ -137,8 +143,15 @@ export default async function HomePage({ params }: HomeProps) {
           mobilePosterUrl={heroMediaUrl(hero?.mobilePoster)}
         />
         <div className="storefront-hero-copy">
-          <h1 className="storefront-visually-hidden">Bogus Jewelry</h1>
+          <h1 className="storefront-visually-hidden">{locale === 'th' ? 'เครื่องประดับสั่งทำ BOGUS Jewelry' : 'BOGUS Jewelry — Bespoke Jewelry'}</h1>
         </div>
+      </section>
+      <section className="container mx-auto px-4 py-8 text-center">
+        <p>{locale === 'th' ? 'สำรวจผลงานเครื่องประดับสั่งทำและอัญมณีของเรา' : 'Explore our bespoke jewelry and gemstone designs.'}</p>
+        <nav className="mt-4 flex justify-center gap-6">
+          <Link href={'/' + locale + '/projects'}>{storefrontCopy[locale].projects}</Link>
+          <Link href={'/' + locale + '/contact'}>{storefrontCopy[locale].contactLink}</Link>
+        </nav>
       </section>
       {featuredProjects.length > 0 && (
         <div className="storefront-projects bg-[#FDFBF7] selection:bg-yellow-100">
