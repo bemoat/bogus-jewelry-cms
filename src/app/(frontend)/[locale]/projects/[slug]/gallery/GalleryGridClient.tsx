@@ -84,9 +84,9 @@ export default function GalleryGridClient({ images, title }: GalleryGridClientPr
             {row.map((item) => (
               <motion.div
                 key={`${item.url}-${item.originalIndex}`}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: item.originalIndex * 0.05 }}
+                transition={{ duration: 0.4 }}
                 onClick={() => setLightboxIndex(item.originalIndex)}
                 className="relative overflow-hidden rounded-xl border border-stone-200/50 bg-white/50 cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
               >
