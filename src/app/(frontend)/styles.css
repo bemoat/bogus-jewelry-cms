@@ -264,40 +264,39 @@
   background: #24201d;
 }
 
-.gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"])) .gallery-landscape-indicator,
-.gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"])) .gallery-landscape-overlay {
+.gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster[data-playing="false"]) .gallery-landscape-indicator,
+.gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster[data-playing="false"]) .gallery-landscape-overlay {
   display: none;
 }
 
-.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-media,
-.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster {
+.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-media {
   inset: 50% auto auto 50%;
   width: min(100%, calc(100dvh * var(--gallery-video-ratio, 9 / 16)));
   height: auto;
   aspect-ratio: var(--gallery-video-ratio, 9 / 16);
   transform: translate(-50%, -50%);
-}
-
-.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-media {
   object-fit: contain;
 }
 
 @media (max-width: 47.999rem) {
-  .gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"])) {
+  .gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster[data-playing="false"] {
+    transition: none;
+  }
+
+  .gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster[data-playing="false"]) {
     height: auto;
   }
 
-  .gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"])) > div {
+  .gallery-video-section:has(.gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster[data-playing="false"]) > div {
     position: relative;
   }
 
-  .gallery-video-hero:not([data-orientation="landscape"]) {
+  .gallery-video-hero:not([data-orientation="landscape"]):has(.storefront-hero-video-poster[data-playing="false"]) {
     position: relative;
     aspect-ratio: var(--gallery-video-ratio, 9 / 16);
   }
 
-  .gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-media,
-  .gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-poster {
+  .gallery-video-hero:not([data-orientation="landscape"]) .storefront-hero-video-media {
     width: 100%;
   }
 }
