@@ -104,6 +104,7 @@ export function HeroVideo({
         )}
         <img
           src={posterFailed ? fallbackPoster : activePosterUrl || fallbackPoster}
+          fetchPriority="high"
           onError={(event) => {
             const currentUrl = event.currentTarget.currentSrc
             const failedUrl = [mobilePosterUrl, desktopPosterUrl].find(

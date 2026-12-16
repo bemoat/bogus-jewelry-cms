@@ -85,7 +85,9 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
   const images = Array.isArray(project.images)
     ? project.images.flatMap((image) => {
         const url = getImageUrl(image)
-        return url && typeof image === 'object' && image !== null && 'mimeType' in image && typeof image.mimeType === 'string' && image.mimeType.startsWith('image/') ? [url] : []
+      return url && typeof image === 'object' && image !== null && 'mimeType' in image && typeof image.mimeType === 'string' && image.mimeType.startsWith('image/')
+        ? [{ url, width: image.width, height: image.height }]
+        : []
       })
     : []
 
@@ -105,7 +107,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
           {hasVideo ? (
             <HeroVideo desktopVideoUrl={heroVideoUrl} mobileVideoUrl={heroVideoUrl} desktopPosterUrl={coverImageUrl} mobilePosterUrl={coverImageUrl} />
           ) : heroMediaUrl ? (
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full bg-[#24201b]">
               <Image
                 src={heroMediaUrl}
                 alt={project.title}

@@ -2,39 +2,39 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import type { Locale } from '@/app/(frontend)/locale'
 
 interface ProjectCardProps {
   locale: Locale
+  priority?: boolean
   project: {
     id: number | string
     title: string
     category: string
     tags?: string[]
     coverImage: string | null
+    coverWidth?: number | null
+    coverHeight?: number | null
   }
 }
 
-const ProjectCard = ({ locale, project }: ProjectCardProps) => (
+const ProjectCard = ({ locale, project, priority = false }: ProjectCardProps) => (
   <Link href={`/${locale}/projects/${project.id}`} aria-label={locale === 'th' ? `${project.title} — ดูรายละเอียดผลงาน` : `${project.title} — view project`} className="block w-full mb-6 break-inside-avoid">
-    <motion.article
+    <article
       className="group relative w-full rounded-xl overflow-hidden transition-transform duration-300 hover:-translate-y-1"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
     >
-      <div className="relative w-full">
+      <div className="relative w-full bg-[#eee5d5]">
         {project.coverImage ? (
           <Image
             src={project.coverImage}
             alt={project.title}
-            width={500}
-            height={600}
+            width={project.coverWidth && project.coverHeight ? project.coverWidth : 500}
+            height={project.coverWidth && project.coverHeight ? project.coverHeight : 600}
             className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
             unoptimized
           />
         ) : (
@@ -70,7 +70,7 @@ const ProjectCard = ({ locale, project }: ProjectCardProps) => (
           </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   </Link>
 )
 

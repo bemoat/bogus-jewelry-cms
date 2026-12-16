@@ -24,6 +24,8 @@ type FeaturedProject = {
   categoryId: number | string | null
   tags: string[]
   coverImage: string | null
+  coverWidth?: number | null
+  coverHeight?: number | null
   images: string[]
 }
 
@@ -107,6 +109,8 @@ export default async function HomePage({ params }: HomeProps) {
     categoryId: relationshipId(project.category),
     tags: project.tags?.map((tag) => relationshipTitle(tag)).filter(Boolean) || [],
     coverImage: mediaImageUrl(project.coverImage),
+    coverWidth: typeof project.coverImage === 'object' ? project.coverImage?.width : null,
+    coverHeight: typeof project.coverImage === 'object' ? project.coverImage?.height : null,
     images: project.images?.map((image) => mediaUrl(image)).filter(Boolean) || [],
   }))
 

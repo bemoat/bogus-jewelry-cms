@@ -57,22 +57,22 @@ const ProjectImageCarousel: React.FC<ProjectImageCarouselProps> = ({ images, tit
 
   return (
     <div className="w-full mb-12 lg:mb-20">
-      <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-1 aspect-[8/3] w-full relative overflow-hidden rounded-2xl bg-slate-50 border border-slate-100">
-        <div className={`${desktopConfig.cover} relative group overflow-hidden bg-slate-100`}>
+      <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-1 aspect-[8/3] w-full relative overflow-hidden rounded-2xl bg-[#eee5d5] border border-slate-100">
+        <div className={`${desktopConfig.cover} relative group overflow-hidden bg-[#eee5d5]`}>
           {galleryUrl ? <Link href={galleryUrl} className="block w-full h-full">{renderTile(coverImage, `${title} - Cover`, '(max-width: 768px) 100vw, 50vw', true)}</Link> : renderTile(coverImage, `${title} - Cover`, '(max-width: 768px) 100vw, 50vw', true, false)}
           {coverBadgeAndButton}
         </div>
-        {smallImages.map((img, idx) => <div key={idx} className={`${desktopConfig.small[idx] || ''} relative group overflow-hidden bg-slate-100`}>
+        {smallImages.map((img, idx) => <div key={idx} className={`${desktopConfig.small[idx] || ''} relative group overflow-hidden bg-[#eee5d5]`}>
           {galleryUrl ? <Link href={galleryUrl} className="block w-full h-full">{renderTile(img, `${title} - Detail ${idx + 1}`, '25vw')}</Link> : renderTile(img, `${title} - Detail ${idx + 1}`, '25vw', false, false)}
         </div>)}
       </div>
       <div className="flex md:hidden flex-col w-full">
-        <div className="w-full aspect-[4/3] relative overflow-hidden rounded-2xl bg-slate-100 border border-slate-100 group">
+        <div className="w-full aspect-[4/3] relative overflow-hidden rounded-2xl bg-[#eee5d5] border border-slate-100 group">
           {galleryUrl ? <Link href={galleryUrl} className="block w-full h-full">{renderTile(coverImage, `${title} - Cover`, '100vw', true)}</Link> : renderTile(coverImage, `${title} - Cover`, '100vw', true, false)}
           {coverBadgeAndButton}
         </div>
         {len > 0 && <div className={`grid gap-1 mt-2 w-full ${len === 1 ? 'grid-cols-1' : len === 2 ? 'grid-cols-2' : len === 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
-          {smallImages.map((img, idx) => <div key={idx} className="relative aspect-square overflow-hidden rounded-xl bg-slate-100 border border-slate-100 group">
+          {smallImages.map((img, idx) => <div key={idx} className="relative aspect-square overflow-hidden rounded-xl bg-[#eee5d5] border border-slate-100 group">
             {galleryUrl ? <Link href={galleryUrl} className="block w-full h-full">{renderTile(img, `${title} - Detail ${idx + 1}`, '25vw')}</Link> : renderTile(img, `${title} - Detail ${idx + 1}`, '25vw', false, false)}
           </div>)}
         </div>}
