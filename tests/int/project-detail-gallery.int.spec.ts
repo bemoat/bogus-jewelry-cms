@@ -113,30 +113,43 @@ describe('localized project detail and gallery routes', () => {
     }
   })
 
-  it('shows the legacy hero and only explicit gallery images, with localized back and contact links', async () => {
+  it('renders a separate video hero and the cover grid in both locales', async () => {
     usePayloadProject()
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
-      expect(html).toContain('gallery-video-section')
-      expect(html).toContain('animate-pulse')
-      expect(html).toContain('src="/api/media/file/hero.mp4"')
-      expect(html).toContain('poster="/api/media/file/cover.jpg"')
+      const document = new DOMParser().parseFromString(html, 'text/html')
+      const hero = document.querySelector('section')
+      expect(hero?.querySelector('video')?.getAttribute('src')).toBe('/api/media/file/hero.mp4')
+      expect(hero?.querySelector('video')?.getAttribute('poster')).toBe('/api/media/file/cover.jpg')
+      expect(hero?.querySelector('.animate-pulse')).toBeTruthy()
+      expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
+      expect(document.querySelector('[data-gallery-index="0"] img')?.getAttribute('src')).toBe('/api/media/file/cover.jpg')
       expect(html).toContain('href="/' + locale + '/projects/41"')
-      expect(html).toContain('href="https://lin.ee/qiRJtnY"')
-      expect(html).toContain('src="/api/media/file/detail.jpg"')
-      expect(html).toContain('src="/api/media/file/diagram.png"')
-      expect(html).not.toContain('gallery image 3')
-      expect(html).not.toContain('src="/api/media/file/clip.mp4"')
-      expect(html).not.toContain('src="/api/media/file/cover.jpg"')
+      expect(html).toContain('px-[3px] lg:px-[200px]')
+      expect(html).not.toContain('/api/media/file/clip.mp4')
     }
   })
 
-  it('serves the gallery image hero directly when the project has no hero video', async () => {
+  it('shows a standalone image hero and the grid when no video is available', async () => {
     usePayloadProject({ source: { ...project, heroVideo: null } })
     const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+    const document = new DOMParser().parseFromString(html, 'text/html')
+    const hero = document.querySelector('section')
+    expect(hero?.querySelector('img')?.getAttribute('src')).toBe('/api/media/file/cover.jpg')
+    expect(hero?.querySelector('.animate-pulse')).toBeTruthy()
+    expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
+  })
 
-    expect(html).toContain('src="/api/media/file/cover.jpg"')
-    expect(html).not.toContain('/_next/image?url=%2Fapi%2Fmedia%2Ffile%2Fcover.jpg')
+  it('deduplicates the cover within the grid by media identity in both locales', async () => {
+    usePayloadProject({ source: { ...project, images: [
+      { ...project.coverImage, url: '/api/media/file/alternate.jpg' }, ...project.images,
+    ] } })
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      const document = new DOMParser().parseFromString(html, 'text/html')
+      expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
+      expect(html).not.toContain('/api/media/file/alternate.jpg')
+    }
   })
 
   it('renders malformed CMS text as escaped page text without creating executable script markup', async () => {
@@ -163,7 +176,7 @@ describe('localized project detail and gallery routes', () => {
 
     expect(detail).toContain('Sapphire Ring')
     expect(detail).not.toContain('/images/placeholder.jpg')
-    expect(gallery).toContain('No Media')
+    expect(gallery).not.toContain('data-gallery-index')
   })
 
   it('rejects video covers and image hero videos instead of rendering them with the wrong media element', async () => {
@@ -177,7 +190,7 @@ describe('localized project detail and gallery routes', () => {
     })
     const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
 
-    expect(html).toContain('No Media')
+    expect(html).not.toContain('data-gallery-index')
     expect(html).not.toContain('/api/media/file/not-a-cover.mp4')
     expect(html).not.toContain('/api/media/file/not-a-video.jpg')
   })
@@ -213,4 +226,36 @@ describe('localized project detail and gallery routes', () => {
     expect(gallery.robots).toEqual({ index: false, follow: false })
     expect(gallery.alternates).toBeUndefined()
   })
+})
+
+describe('empty and partial project details', () => {
+  it('hides the entire card and retains consultation in both locales', async () => {
+    usePayloadProject({ source: { ...project, material: '  ', mainStones: [], sideStones: [], totalCaratWeight: '' } })
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      expect(html).not.toContain(locale === 'en' ? 'Project Details' : 'รายละเอียดงานสั่งทำ')
+      expect(html).toContain('https://lin.ee/')
+    }
+  })
+
+  it('shows only populated rows for a partial project in both locales', async () => {
+    usePayloadProject({ source: { ...project, mainStones: [], sideStones: [], totalCaratWeight: '' } })
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      expect(html).toContain(locale === 'en' ? 'Project Details' : 'รายละเอียดงานสั่งทำ')
+      expect(html).toContain(locale === 'en' ? 'Material' : 'วัสดุตัวเรือน')
+      expect(html).not.toContain('Center Stone')
+    }
+  })
+})
+
+it('retains stones with only a populated shape', async () => {
+  const stone = { ...project.mainStones[0], gemstone: '', shape: 'oval', caratWeight: '',
+    colorDiamond: '', clarityDiamond: '', cutGrading: '', origin: 'Thailand' }
+  usePayloadProject({ source: { ...project, material: '', mainStones: [stone], sideStones: [], totalCaratWeight: '' } })
+  for (const locale of ['en', 'th'] as const) {
+    const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+    expect(html).toContain(locale === 'en' ? 'Oval' : 'ทรงไข่')
+    expect(html).toContain(locale === 'en' ? 'Project Details' : 'รายละเอียดงานสั่งทำ')
+  }
 })

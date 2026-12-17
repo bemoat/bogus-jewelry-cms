@@ -363,6 +363,118 @@ export default async function ProjectDetailPage(props: PageProps) {
     publicMediaUrl(project.coverImage, seoConfig), seoConfig,
   )
 
+  const hasDetailValue = (value: unknown): value is string =>
+    typeof value === 'string' && value.trim().length > 0
+  const visibleStones = (items: StoneRecord[] | null | undefined) =>
+    (items ?? []).filter((stone) => stone && [
+      'gemstone', 'shape', 'caratWeight', 'colorColoredStoneHue',
+      'colorColoredStoneTone', 'colorColoredStoneSaturation',
+      'colorDiamond', 'clarityDiamond', 'cutGrading',
+    ].some((key) => hasDetailValue(stone[key])))
+  const mainStones = visibleStones(project.mainStones)
+  const sideStones = visibleStones(project.sideStones)
+  const stones = visibleStones(project.stones)
+  const detailRows = [
+(hasDetailValue(project.material) && (
+                <div key="project.material" className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
+                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'วัสดุตัวเรือน' : 'Material'}</span>
+                  <span className="text-slate-800 font-serif text-base text-right">
+                    {translateSpec(project.material as string, locale)}
+                  </span>
+                </div>
+              )),
+(hasDetailValue(project.chainDetails?.chainStyle) && (
+                <div key="project.chainDetails?.chainStyle" className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
+                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'รูปแบบสร้อย' : 'Chain Style'}</span>
+                  <span className="text-slate-800 font-serif text-base text-right">
+                    {translateSpec(project.chainDetails?.chainStyle ?? '', locale)}
+                  </span>
+                </div>
+              )),
+(hasDetailValue(project.chainDetails?.chainLength) && (
+                <div key="project.chainDetails?.chainLength" className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
+                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'ความยาวสร้อย' : 'Chain Length'}</span>
+                  <span className="text-slate-800 font-serif text-base text-right">
+                    {project.chainDetails?.chainLength}
+                  </span>
+                </div>
+              )),
+(hasDetailValue(project.chainDetails?.chainWidth) && (
+                <div key="project.chainDetails?.chainWidth" className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
+                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'ขนาดความกว้าง' : 'Chain Width'}</span>
+                  <span className="text-slate-800 font-serif text-base text-right">
+                    {project.chainDetails?.chainWidth}
+                  </span>
+                </div>
+              )),
+(mainStones.map((stone, i) => {
+                const hasSideStones = sideStones.length > 0
+                const mainStoneLabel = hasSideStones
+                  ? (locale === 'th' ? 'อัญมณีหลัก' : 'Center Stone')
+                  : (locale === 'th' ? 'อัญมณี' : 'Gemstone')
+                return (
+                  <div key={`main-${i}`} className="flex flex-col py-2.5 border-b border-stone-100/50">
+                    <div className="flex justify-between items-baseline w-full">
+                      <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
+                        {mainStoneLabel}
+                      </span>
+                      <span className="text-slate-800 font-serif text-base text-right max-w-[70%]">
+                        {renderStoneText(stone, locale, { englishStackedLayout: true })}
+                      </span>
+                    </div>
+                    {renderGiaTable(stone, locale)}
+                  </div>
+                )
+              })),
+(stones.map((stone, i) => {
+                return (
+                  <div key={`stone-${i}`} className="flex flex-col py-2.5 border-b border-stone-100/50">
+                    <div className="flex justify-between items-baseline w-full">
+                      <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
+                        {locale === 'th' ? 'รายละเอียดอัญมณี' : 'Stone Details'}
+                      </span>
+                      <span className="text-slate-800 font-serif text-base text-right max-w-[70%]">
+                        {renderStoneText(stone, locale)}
+                      </span>
+                    </div>
+                    {renderGiaTable(stone, locale)}
+                  </div>
+                )
+              })),
+(sideStones.map((stone, i) => {
+                const hasMainStones = mainStones.length > 0
+                const sideStoneLabel = hasMainStones
+                  ? (locale === 'th' ? 'อัญมณีรอง' : 'Accent Stones')
+                  : (locale === 'th' ? 'อัญมณี' : 'Gemstone')
+                return (
+                  <div key={`side-${i}`} className="flex flex-col py-2.5 border-b border-stone-100/50">
+                    <div className="flex justify-between items-baseline w-full">
+                      <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
+                        {sideStoneLabel}
+                      </span>
+                      <span className="text-slate-800 font-serif text-base text-right max-w-[70%]">
+                        {renderStoneText(stone, locale)}
+                      </span>
+                    </div>
+                    {renderGiaTable(stone, locale)}
+                  </div>
+                )
+              })),
+(hasDetailValue(project.totalCaratWeight) &&
+               mainStones.length > 0 &&
+               sideStones.length > 0 && (
+                <div key="project.totalCaratWeight" className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
+                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
+                    {locale === 'th' ? 'น้ำหนักกะรัตรวมสุทธิ (tcw)' : 'Total Carat Weight (tcw)'}
+                  </span>
+                  <span className="text-slate-800 font-serif text-base text-right">
+                    {project.totalCaratWeight} {locale === 'th' ? 'กะรัต' : 'ct'}
+                  </span>
+                </div>
+              ))
+  ].flat().filter(Boolean)
+
+
   return (
     <div className="storefront-project-detail min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100">
       {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />}
@@ -420,124 +532,15 @@ export default async function ProjectDetailPage(props: PageProps) {
 
           {/* Right Column: Project Details & CTA (40%) */}
           <div className="w-full lg:w-[40%] flex flex-col space-y-6">
+            {detailRows.length > 0 && (
             <div className="flex flex-col w-full bg-white/40 backdrop-blur-xl p-6 sm:p-8 rounded-2xl border border-white/80 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] ring-1 ring-stone-900/5 text-left transition-all duration-500 hover:bg-white/50 space-y-4">
               <h2 className="text-base uppercase tracking-widest text-[#B19375] font-semibold border-b border-stone-200/60 pb-3 mb-2">
                 {locale === 'th' ? 'รายละเอียดงานสั่งทำ' : 'Project Details'}
               </h2>
 
-              {/* Material */}
-              {project.material && (
-                <div className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
-                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'วัสดุตัวเรือน' : 'Material'}</span>
-                  <span className="text-slate-800 font-serif text-base text-right">
-                    {translateSpec(project.material as string, locale)}
-                  </span>
-                </div>
-              )}
-
-              {/* Chain style */}
-              {project.chainDetails?.chainStyle && (
-                <div className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
-                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'รูปแบบสร้อย' : 'Chain Style'}</span>
-                  <span className="text-slate-800 font-serif text-base text-right">
-                    {translateSpec(project.chainDetails.chainStyle, locale)}
-                  </span>
-                </div>
-              )}
-
-              {/* Chain length */}
-              {project.chainDetails?.chainLength && (
-                <div className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
-                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'ความยาวสร้อย' : 'Chain Length'}</span>
-                  <span className="text-slate-800 font-serif text-base text-right">
-                    {project.chainDetails.chainLength}
-                  </span>
-                </div>
-              )}
-
-              {/* Chain width */}
-              {project.chainDetails?.chainWidth && (
-                <div className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
-                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">{locale === 'th' ? 'ขนาดความกว้าง' : 'Chain Width'}</span>
-                  <span className="text-slate-800 font-serif text-base text-right">
-                    {project.chainDetails.chainWidth}
-                  </span>
-                </div>
-              )}
-
-              {/* Main Stones */}
-              {Array.isArray(project.mainStones) && project.mainStones.map((stone, i) => {
-                const hasSideStones = Array.isArray(project.sideStones) && project.sideStones.length > 0
-                const mainStoneLabel = hasSideStones
-                  ? (locale === 'th' ? 'อัญมณีหลัก' : 'Center Stone')
-                  : (locale === 'th' ? 'อัญมณี' : 'Gemstone')
-                return (
-                  <div key={`main-${i}`} className="flex flex-col py-2.5 border-b border-stone-100/50">
-                    <div className="flex justify-between items-baseline w-full">
-                      <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
-                        {mainStoneLabel}
-                      </span>
-                      <span className="text-slate-800 font-serif text-base text-right max-w-[70%]">
-                        {renderStoneText(stone, locale, { englishStackedLayout: true })}
-                      </span>
-                    </div>
-                    {renderGiaTable(stone, locale)}
-                  </div>
-                )
-              })}
-
-              {/* Stones array (unified for necklaces/bracelets) */}
-              {Array.isArray(project.stones) && project.stones.map((stone, i) => {
-                return (
-                  <div key={`stone-${i}`} className="flex flex-col py-2.5 border-b border-stone-100/50">
-                    <div className="flex justify-between items-baseline w-full">
-                      <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
-                        {locale === 'th' ? 'รายละเอียดอัญมณี' : 'Stone Details'}
-                      </span>
-                      <span className="text-slate-800 font-serif text-base text-right max-w-[70%]">
-                        {renderStoneText(stone, locale)}
-                      </span>
-                    </div>
-                    {renderGiaTable(stone, locale)}
-                  </div>
-                )
-              })}
-
-              {/* Side Stones */}
-              {Array.isArray(project.sideStones) && project.sideStones.map((stone, i) => {
-                const hasMainStones = Array.isArray(project.mainStones) && project.mainStones.length > 0
-                const sideStoneLabel = hasMainStones
-                  ? (locale === 'th' ? 'อัญมณีรอง' : 'Accent Stones')
-                  : (locale === 'th' ? 'อัญมณี' : 'Gemstone')
-                return (
-                  <div key={`side-${i}`} className="flex flex-col py-2.5 border-b border-stone-100/50">
-                    <div className="flex justify-between items-baseline w-full">
-                      <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
-                        {sideStoneLabel}
-                      </span>
-                      <span className="text-slate-800 font-serif text-base text-right max-w-[70%]">
-                        {renderStoneText(stone, locale)}
-                      </span>
-                    </div>
-                    {renderGiaTable(stone, locale)}
-                  </div>
-                )
-              })}
-
-              {/* Total Carat Weight (tcw) - only show if both mainStones and sideStones are present */}
-              {project.totalCaratWeight &&
-               Array.isArray(project.mainStones) && project.mainStones.length > 0 &&
-               Array.isArray(project.sideStones) && project.sideStones.length > 0 && (
-                <div className="flex justify-between items-baseline py-1.5 border-b border-stone-100/50">
-                  <span className="text-[13px] uppercase tracking-widest text-stone-400 font-medium">
-                    {locale === 'th' ? 'น้ำหนักกะรัตรวมสุทธิ (tcw)' : 'Total Carat Weight (tcw)'}
-                  </span>
-                  <span className="text-slate-800 font-serif text-base text-right">
-                    {project.totalCaratWeight} {locale === 'th' ? 'กะรัต' : 'ct'}
-                  </span>
-                </div>
-              )}
+              {React.Children.toArray(detailRows)}
             </div>
+            )}
 
             {/* CTA Button */}
             <div className="w-full max-w-sm sm:max-w-md">
