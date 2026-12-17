@@ -5,13 +5,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cross-env CLOUDFLARE_ENV= PAYLOAD_SECRET=local-build-placeholder NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --webpack",
+    "build": "cross-env PAYLOAD_SECRET=local-build-placeholder NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --webpack",
     "deploy": "cross-env CLOUDFLARE_ENV= opennextjs-cloudflare build && cross-env CLOUDFLARE_ENV= NODE_ENV=production PAYLOAD_MIGRATE_REMOTE=true PAYLOAD_SECRET=ignore payload migrate && cross-env CLOUDFLARE_ENV= opennextjs-cloudflare deploy",
+    "deploy:dev": "cross-env CLOUDFLARE_ENV=dev opennextjs-cloudflare build --env dev && cross-env CLOUDFLARE_ENV=dev NODE_ENV=production PAYLOAD_MIGRATE_REMOTE=true PAYLOAD_SECRET=ignore payload migrate && cross-env CLOUDFLARE_ENV=dev opennextjs-cloudflare deploy --env dev",
     "dev": "cross-env CLOUDFLARE_ENV= NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "rm -rf .next && rm -rf .open-next && cross-env CLOUDFLARE_ENV= NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "pnpm run generate:types:cloudflare && pnpm run generate:types:payload",
-    "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv --strict-vars false cloudflare-env.d.ts",
     "generate:types:payload": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "ii": "pnpm install --ignore-workspace",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
@@ -30,10 +31,13 @@
     "@payloadcms/next": "3.93.0",
     "@payloadcms/richtext-lexical": "3.93.0",
     "@payloadcms/storage-r2": "3.93.0",
+    "@payloadcms/translations": "3.93.0",
     "@payloadcms/ui": "3.93.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
+    "framer-motion": "12.23.26",
     "graphql": "^16.8.1",
+    "lucide-react": "0.562.0",
     "next": "16.3.3",
     "payload": "3.93.0",
     "react": "19.2.6",
@@ -42,6 +46,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "3.2.0",
     "@playwright/test": "1.58.2",
+    "@tailwindcss/postcss": "4.1.18",
     "@testing-library/react": "16.3.0",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
@@ -50,7 +55,11 @@
     "eslint": "9.16.0",
     "eslint-config-next": "15.5.9",
     "jsdom": "28.0.0",
+    "postcss": "8.5.31",
+    "postcss-flexbugs-fixes": "5.0.2",
+    "postcss-preset-env": "11.6.3",
     "prettier": "^3.4.2",
+    "tailwindcss": "4.1.18",
     "tsx": "4.23.15",
     "typescript": "5.7.3",
     "vite-tsconfig-paths": "6.0.5",
@@ -67,7 +76,11 @@
       "sharp",
       "esbuild",
       "unrs-resolver"
-    ]
+    ],
+    "overrides": {
+      "motion-dom": "12.23.23",
+      "motion-utils": "12.23.6"
+    }
   },
   "cloudflare": {
     "bindings": {

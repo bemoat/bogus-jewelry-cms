@@ -41,4 +41,30 @@
     //   "bucket_name": "<BUCKET_NAME>",
     // },
   ],
+  "env": {
+    "dev": {
+      "name": "bogus-jewelry-cms-preview",
+      "services": [],
+      "vars": {
+        "SEO_INDEXING_ENABLED": "false",
+      },
+      "secrets": {
+        "required": ["PAYLOAD_SECRET"],
+      },
+      "d1_databases": [
+        {
+          "binding": "D1",
+          "database_id": "2c1640e2-7dc2-4107-b2c9-a76f66e095fa",
+          "database_name": "bogus-jewelry-cms-preview",
+          "remote": true,
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2",
+          "bucket_name": "bogus-jewelry-cms-preview",
+        },
+      ],
+    },
+  },
 }

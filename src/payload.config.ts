@@ -1,8 +1,11 @@
 import fs from 'fs'
+import { execFileSync } from 'node:child_process'
 import path from 'path'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
+import { en } from '@payloadcms/translations/languages/en'
+import { th } from '@payloadcms/translations/languages/th'
 import { fileURLToPath } from 'url'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
@@ -10,8 +13,13 @@ import { r2Storage } from '@payloadcms/storage-r2'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Categories } from './collections/Categories'
+import { Tags } from './collections/Tags'
+import { Projects } from './collections/Projects'
 import { SeoSettings } from './globals/SeoSettings'
+import { SiteSettings } from './globals/SiteSettings'
 import { isPayloadBuildContext } from './lib/payloadBuildContext'
+import { projectReorderAdminViews } from './admin/projectReorderAdminViews'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -60,6 +68,47 @@ const cloudflareLogger = {
   silent: () => {},
 } as any // Use PayloadLogger type when it's exported
 
+const isDevServer =
+  !isBuild &&
+  !process.env.CI &&
+  process.env.NODE_ENV === 'development' &&
+  ['dev', 'devsafe'].includes(process.env.npm_lifecycle_event ?? '') &&
+  !process.env.BEMOAT_TEST_WRANGLER_PERSIST
+
+const isIsolatedDev = isDevServer && process.env.BEMOAT_DEV_ISOLATED === 'true'
+if (isIsolatedDev && process.env.BEMOAT_DEV_WRANGLER_PERSIST) {
+  throw new Error('Choose isolated development or a shared persistence path, not both')
+}
+
+const sharedDevPath = isDevServer && !isIsolatedDev
+  ? process.env.BEMOAT_DEV_WRANGLER_PERSIST || defaultSharedDevPath()
+  : undefined
+
+function defaultSharedDevPath(): string {
+  const commonDir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+  }).trim()
+  if (path.basename(commonDir) !== '.git') {
+    throw new Error('Shared development requires a non-bare Git checkout')
+  }
+  return path.join(path.dirname(commonDir), '.wrangler', 'local-shared', 'state')
+}
+
+if (sharedDevPath) {
+  if (
+    !path.isAbsolute(sharedDevPath) ||
+    !fs.existsSync(sharedDevPath) ||
+    !fs.statSync(sharedDevPath).isDirectory() ||
+    fs.realpathSync(sharedDevPath) !== path.resolve(sharedDevPath)
+  ) {
+    throw new Error('Shared Wrangler persistence must be an existing absolute path without symlinks')
+  }
+  if (process.env.PAYLOAD_DROP_DATABASE === 'true') {
+    throw new Error('PAYLOAD_DROP_DATABASE is forbidden with shared development state')
+  }
+}
+
 const usesWrangler = isCLI || isBuild || !isProduction
 const isLocalDev = usesWrangler && !isRemoteMigration
 
@@ -75,15 +124,27 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      views: projectReorderAdminViews,
+    },
   },
-  collections: [Users, Media],
-  globals: [SeoSettings],
+  collections: [Users, Media, Categories, Tags, Projects],
+  globals: [SeoSettings, SiteSettings],
   editor: lexicalEditor(),
+  localization: {
+    locales: ['th', 'en'],
+    defaultLocale: 'th',
+    fallback: true,
+  },
+  i18n: {
+    supportedLanguages: { en, th },
+    fallbackLanguage: 'en',
+  },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteD1Adapter({ binding: cloudflare.env.D1 }),
+  db: sqliteD1Adapter({ binding: cloudflare.env.D1, ...(sharedDevPath ? { push: false } : {}) }),
   logger: isProduction ? cloudflareLogger : undefined,
   plugins: [
     r2Storage({
@@ -97,14 +158,14 @@ export default buildConfig({
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
   const persistPath = isBuild
     ? `.wrangler-build/state/${process.pid}`
-    : process.env.BEMOAT_TEST_WRANGLER_PERSIST
+    : process.env.BEMOAT_TEST_WRANGLER_PERSIST || (isIsolatedDev ? '.wrangler/local-isolated/state' : sharedDevPath)
 
   return import(/* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`).then(
     ({ getPlatformProxy }) =>
       getPlatformProxy({
-        environment: '',
+        environment: process.env.CLOUDFLARE_ENV ?? '',
         envFiles: [],
-        persist: persistPath ? { path: persistPath } : undefined,
+        persist: persistPath ? { path: persistPath } : process.env.NODE_ENV === 'test' ? false : undefined,
         remoteBindings: isRemoteMigration,
       } satisfies GetPlatformProxyOptions),
   )

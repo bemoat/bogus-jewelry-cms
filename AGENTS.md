@@ -33,6 +33,22 @@ migrations, deployment, and production access require separate Founder approval.
 Use the [Payload skill](.agents/skills/payload/SKILL.md) and
 [Wrangler skill](.agents/skills/wrangler/SKILL.md) when working on those platforms.
 
+## Small tasks
+
+For a small, well-scoped change, inspect the relevant code and data constraints
+first, make the smallest change that satisfies the request, and avoid unrelated
+work. Reuse an existing task-owned environment when its inputs, bindings, and
+outputs are suitable; do not create duplicate environments unnecessarily.
+
+If a proposed approach risks existing data, stop that approach and report the risk
+before proceeding. Test any safe alternative with disposable fixtures and explain
+material limitations to the Founder.
+Run the applicable required checks and relevant behavior checks once against the
+final candidate, then obtain independent candidate review. Repeat only the checks
+or review affected by a change, failure, or changed material input. The separate
+PR-head review, CI, approval, data-safety, and delivery requirements below still
+apply; a focused check alone does not establish CI parity.
+
 ## Review and delivery
 
 Use native PStack's Test Behavior, Not Implementation skill for test changes.

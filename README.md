@@ -87,6 +87,16 @@ The starter's sitemap is empty until public routes are deliberately added. Robot
 
 CI runs `pnpm run check` and a native OpenNext Worker build. See [CI workflow](.github/workflows/ci.yml). Browser tests are a separate local check and are not part of the current required CI job.
 
+### Shared local development state
+
+With a compatible schema and one development server at a time, run `pnpm dev` from the canonical checkout or a worktree containing this change. Git locates the canonical checkout and Wrangler uses its `.wrangler/local-shared/state` directory. The directory must already exist. Before first use of existing data, back it up and verify schema compatibility on a disposable restore.
+
+For isolated schema experiments, run `BEMOAT_DEV_ISOLATED=true pnpm dev`. This uses that worktree's separate `.wrangler/local-isolated/state` and permits Payload's development schema push; do not point it at shared state. The existing `BEMOAT_DEV_WRANGLER_PERSIST=/absolute/path pnpm dev` override remains available for a separate shared fixture; do not combine it with isolated mode. Test and build paths take precedence, and the shared directory must be separate from every worktree's `.wrangler-test` and `.wrangler-build` directories.
+
+Shared development uses local bindings, disables automatic schema push, and rejects `PAYLOAD_DROP_DATABASE=true`. It does not verify schema compatibility: do not start an incompatible worktree against this state. Stop and establish compatibility on disposable state before changing schemas. Migrations, reset commands, previews, and other writers must not run concurrently against shared state. The default applies to `pnpm dev` and `pnpm devsafe`, not Payload CLI, preview, or production.
+
+For backup, stop all writers and verify they are stopped. Copy the entire persistence root together, including every D1 and R2 SQLite database, existing WAL and SHM files, R2 metadata, and blobs. Record a manifest and verify a restore on a disposable copy before relying on it. Never checkpoint or migrate the original as part of backup. Activation of existing development data requires separate approval.
+
 ### Local command effects
 
 Use task-owned local fixtures and output paths. Verify environment loaders and effective bindings before executing commands.
@@ -107,12 +117,16 @@ Use task-owned local fixtures and output paths. Verify environment loaders and e
 
 ## Cloudflare deployment
 
-1. In a derived project, set the Worker name, D1 database name and ID, and R2 bucket name in `wrangler.jsonc` to resources you own. Keep `remote: true` on the D1 binding so Payload can apply migrations to that database during deployment.
-2. Set `PAYLOAD_SECRET` as a Worker runtime secret. It is separate from the Workers Builds environment.
-3. Connect the repository in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/). Select your production branch, leave the Build command blank, and set the Deploy command to `pnpm run deploy`. Disable preview builds unless you configure them separately with isolated resources.
-4. For a schema change, run `pnpm payload migrate:create` and commit the generated migration before deploying.
+Connect both Workers to this repository in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/advanced-setups/). Select the branch from the table in each Worker's production branch setting. Leave the Build command blank and disable preview-branch builds on both Workers.
 
-`pnpm run deploy` builds the Worker with OpenNext before it changes D1. It then runs Payload's pending migrations against the top-level D1 binding and publishes with OpenNext only if migration succeeds. The build credentials must have access to that D1 database and permission to deploy the Worker.
+| Wrangler environment | Branch | Worker, D1 database, and R2 bucket | Deploy command |
+| --- | --- | --- | --- |
+| Top level | `main` | `bogus-jewelry-cms` | `pnpm run deploy` |
+| `dev` | `dev` | `bogus-jewelry-cms-preview` | `pnpm run deploy:dev` |
+
+Set a distinct `PAYLOAD_SECRET` runtime secret on each Worker. Protect staging with Worker-level Cloudflare Access before its first app deployment. Staging uses its own Payload users and disables search indexing.
+
+Each deploy command builds with OpenNext, runs pending Payload migrations against that environment's D1 binding, and deploys only if migration succeeds. Build and local test bindings use local state. For a schema change, generate and commit the Payload migration before deploying.
 
 D1 migrations and Worker deployment are separate operations. Every migration must leave the previously deployed Worker able to read and write D1, even if publishing the new Worker fails. For a breaking schema change, add the new schema first and deploy code that no longer uses the old schema. Remove the old schema in a later release, after you no longer need to roll back to a Worker that uses it. Rolling back a Worker does not roll back D1.
 
