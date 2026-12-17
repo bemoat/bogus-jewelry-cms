@@ -104,6 +104,7 @@ export default function GalleryGridClient({ images, title, locale = 'en', hasCov
       <div ref={gridRef} className="grid grid-cols-2 gap-[3px]">
         {images.map((image, originalIndex) => {
           const cover = hasCover && originalIndex === 0
+          const unpaired = !cover && originalIndex === images.length - 1 && (images.length - Number(hasCover)) % 2 === 1
           return (
             <motion.button
               type="button"
@@ -114,14 +115,14 @@ export default function GalleryGridClient({ images, title, locale = 'en', hasCov
                 opener.current = event.currentTarget
                 setLightboxIndex(originalIndex)
               }}
-              className={`block w-full min-w-0 p-0 border-0 cursor-pointer ${cover ? 'col-span-2' : 'aspect-square bg-[#f5f3ef]'}`}
+              className={`block w-full min-w-0 p-0 border-0 cursor-pointer ${cover ? 'col-span-2' : unpaired ? 'col-span-2 aspect-[2/1]' : 'aspect-square'}`}
             >
               <img
                 src={image.url}
                 alt={`${title} gallery image ${originalIndex + 1}`}
                 width={image.width && image.height ? image.width : undefined}
                 height={image.width && image.height ? image.height : undefined}
-                className={`block w-full object-contain ${cover ? 'h-auto' : 'h-full'}`}
+                className={`block w-full ${cover ? 'h-auto object-contain' : 'h-full object-cover'}`}
                 loading={cover ? 'eager' : 'lazy'}
               />
             </motion.button>
