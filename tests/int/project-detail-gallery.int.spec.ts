@@ -113,39 +113,43 @@ describe('localized project detail and gallery routes', () => {
     }
   })
 
-  it('shows the hero and cover followed by gallery images, with localized links', async () => {
+  it('renders a separate video hero and the cover grid in both locales', async () => {
     usePayloadProject()
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
-      expect(html).not.toContain('src="/api/media/file/hero.mp4"')
-      expect(html).toContain('px-[3px] lg:px-[200px]')
+      const document = new DOMParser().parseFromString(html, 'text/html')
+      const hero = document.querySelector('section')
+      expect(hero?.querySelector('video')?.getAttribute('src')).toBe('/api/media/file/hero.mp4')
+      expect(hero?.querySelector('video')?.getAttribute('poster')).toBe('/api/media/file/cover.jpg')
+      expect(hero?.querySelector('.animate-pulse')).toBeTruthy()
+      expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
+      expect(document.querySelector('[data-gallery-index="0"] img')?.getAttribute('src')).toBe('/api/media/file/cover.jpg')
       expect(html).toContain('href="/' + locale + '/projects/41"')
-      expect(html).toContain('href="https://lin.ee/qiRJtnY"')
-      expect(html).toContain('src="/api/media/file/detail.jpg"')
-      expect(html).toContain('src="/api/media/file/diagram.png"')
-      expect(html).not.toContain('gallery image 4')
-      expect(html).not.toContain('src="/api/media/file/clip.mp4"')
-      expect(html).toContain('src="/api/media/file/cover.jpg"')
+      expect(html).toContain('px-[3px] lg:px-[200px]')
+      expect(html).not.toContain('/api/media/file/clip.mp4')
     }
   })
 
-  it('deduplicates the cover by media identity in both locales', async () => {
+  it('shows a standalone image hero and the grid when no video is available', async () => {
+    usePayloadProject({ source: { ...project, heroVideo: null } })
+    const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+    const document = new DOMParser().parseFromString(html, 'text/html')
+    const hero = document.querySelector('section')
+    expect(hero?.querySelector('img')?.getAttribute('src')).toBe('/api/media/file/cover.jpg')
+    expect(hero?.querySelector('.animate-pulse')).toBeTruthy()
+    expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
+  })
+
+  it('deduplicates the cover within the grid by media identity in both locales', async () => {
     usePayloadProject({ source: { ...project, images: [
       { ...project.coverImage, url: '/api/media/file/alternate.jpg' }, ...project.images,
     ] } })
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      const document = new DOMParser().parseFromString(html, 'text/html')
+      expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
       expect(html).not.toContain('/api/media/file/alternate.jpg')
-      expect(html.match(/src="\/api\/media\/file\/cover.jpg"/g)).toHaveLength(1)
     }
-  })
-
-  it('shows the natural cover tile when the project has no hero video', async () => {
-    usePayloadProject({ source: { ...project, heroVideo: null } })
-    const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
-
-    expect(html).toContain('src="/api/media/file/cover.jpg"')
-    expect(html).not.toContain('/_next/image?url=%2Fapi%2Fmedia%2Ffile%2Fcover.jpg')
   })
 
   it('renders malformed CMS text as escaped page text without creating executable script markup', async () => {

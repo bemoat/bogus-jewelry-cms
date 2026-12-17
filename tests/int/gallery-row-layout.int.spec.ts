@@ -12,16 +12,18 @@ describe('cover gallery', () => {
     const tiles = [...doc.querySelectorAll('button')]
     expect(tiles).toHaveLength(4)
     expect(tiles[0].classList.contains('col-span-2')).toBe(true)
-    expect(tiles.slice(1).every(tile => tile.classList.contains('aspect-square'))).toBe(true)
+    expect(tiles.slice(1, 3).every(tile => tile.classList.contains('aspect-square'))).toBe(true)
+    expect(tiles[3].classList.contains('col-span-2')).toBe(true)
+    expect(tiles.slice(1).every(tile => tile.querySelector('img')?.classList.contains('object-cover'))).toBe(true)
     expect([...doc.querySelectorAll('img')].map(img => img.getAttribute('src'))).toEqual(images.map(image => image.url))
     expect(tiles.map(tile => tile.getAttribute('aria-label'))).toEqual(images.map((_, i) => `Open image ${i + 1}`))
   })
 
-  it('uses normal tiles when there is no cover', () => {
+  it('spans a single photo when there is no cover', () => {
     const html = renderToStaticMarkup(React.createElement(GalleryGridClient, {
       images: [{ url: '/one.jpg' }], title: 'Project',
     }))
-    expect(html).not.toContain('col-span-2')
-    expect(html).toContain('aspect-square')
+    expect(html).toContain('col-span-2')
+    expect(html).toContain('object-cover')
   })
 })
