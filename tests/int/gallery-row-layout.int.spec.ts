@@ -3,38 +3,25 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import GalleryGridClient from '@/app/(frontend)/[locale]/projects/[slug]/gallery/GalleryGridClient'
-import { justifiedRows } from '@/app/(frontend)/[locale]/projects/[slug]/gallery/justifiedRows'
 
-describe('justified gallery', () => {
-  it('fits mixed ratios in source order at desktop widths', () => {
-    const ratios = [0.75, 1.5, 0.6, 1.8, 1, 0.75, 1.6, 0.8, 1.3]
-    for (const width of [984, 1360, 2480]) {
-      const rows = justifiedRows(ratios, width, 16)
-      expect(rows.flatMap(row => ratios.slice(row.start, row.end))).toEqual(ratios)
-      for (const row of rows) {
-        const items = ratios.slice(row.start, row.end)
-        expect(row.height * items.reduce((sum, ratio) => sum + ratio, 0) + 16 * (items.length - 1))
-          .toBeCloseTo(width)
-      }
-      expect(rows.at(-1)!.end - rows.at(-1)!.start).toBeGreaterThan(1)
-    }
-  })
-
-  it('handles empty and single image galleries without enlarging a lone tile indefinitely', () => {
-    expect(justifiedRows([], 1200, 16)).toEqual([])
-    expect(justifiedRows([0.75], 1200, 16)[0].height).toBeLessThanOrEqual(480)
-  })
-
-  it('renders accessible images in source order before measurement', () => {
-    const images = Array.from({ length: 12 }, (_, index) => ({ url: `/image-${index}.jpg` }))
-    const html = renderToStaticMarkup(React.createElement(GalleryGridClient, { images, title: 'Project' }))
+describe('cover gallery', () => {
+  it('renders one cover then equal tiles in source order, including an odd final tile', () => {
+    const images = Array.from({ length: 4 }, (_, index) => ({ url: `/image-${index}.jpg` }))
+    const html = renderToStaticMarkup(React.createElement(GalleryGridClient, { images, title: 'Project', hasCover: true }))
     const doc = new DOMParser().parseFromString(html, 'text/html')
-    expect(Array.from(doc.querySelectorAll('img'), img => img.getAttribute('src'))).toEqual(images.map(image => image.url))
-    for (const button of doc.querySelectorAll('button')) {
-      expect(button.classList.contains('md:p-0')).toBe(true)
-      expect(button.classList.contains('md:transition-shadow')).toBe(true)
-    }
-    expect(Array.from(doc.querySelectorAll('button'), button => button.getAttribute('aria-label')))
-      .toEqual(images.map((_, index) => `Open image ${index + 1}`))
+    const tiles = [...doc.querySelectorAll('button')]
+    expect(tiles).toHaveLength(4)
+    expect(tiles[0].classList.contains('col-span-2')).toBe(true)
+    expect(tiles.slice(1).every(tile => tile.classList.contains('aspect-square'))).toBe(true)
+    expect([...doc.querySelectorAll('img')].map(img => img.getAttribute('src'))).toEqual(images.map(image => image.url))
+    expect(tiles.map(tile => tile.getAttribute('aria-label'))).toEqual(images.map((_, i) => `Open image ${i + 1}`))
+  })
+
+  it('uses normal tiles when there is no cover', () => {
+    const html = renderToStaticMarkup(React.createElement(GalleryGridClient, {
+      images: [{ url: '/one.jpg' }], title: 'Project',
+    }))
+    expect(html).not.toContain('col-span-2')
+    expect(html).toContain('aspect-square')
   })
 })

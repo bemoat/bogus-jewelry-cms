@@ -6,11 +6,9 @@ import { isLocale, type Locale } from '@/app/(frontend)/locale'
 import { createRouteMetadata, getSeoConfig } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
 
 import { ArrowLeft } from 'lucide-react'
 import GalleryGridClient from './GalleryGridClient'
-import { HeroVideo } from '@/app/(frontend)/[locale]/HeroVideo'
 
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`
@@ -81,62 +79,30 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
     return null
   }
 
-  const heroVideoUrl = typeof project.heroVideo === 'object' && project.heroVideo?.mimeType?.startsWith('video/') ? getImageUrl(project.heroVideo) || '' : ''
   const coverImageUrl = project.coverImage && typeof project.coverImage === 'object' && project.coverImage.mimeType?.startsWith('image/') ? getImageUrl(project.coverImage) : null
   const images = Array.isArray(project.images)
     ? project.images.flatMap((image) => {
         const url = getImageUrl(image)
-      return url && typeof image === 'object' && image !== null && 'mimeType' in image && typeof image.mimeType === 'string' && image.mimeType.startsWith('image/')
+      const isCover = url === coverImageUrl || (
+        typeof project.coverImage === 'object' && project.coverImage !== null &&
+        typeof image === 'object' && image !== null && image.id === project.coverImage.id
+      )
+      return !isCover && url && typeof image === 'object' && image !== null && 'mimeType' in image && typeof image.mimeType === 'string' && image.mimeType.startsWith('image/')
         ? [{ url, width: image.width, height: image.height }]
         : []
       })
     : []
 
-  // Hero uses the presentation-only cover image when there is no hero video.
-  const hasVideo = !!heroVideoUrl
-  const heroMediaUrl = hasVideo ? heroVideoUrl : coverImageUrl
-
-  // Gallery should render only explicitly stored project gallery media.
-  const masonryImages = images
+  const galleryImages = [
+    ...(coverImageUrl && typeof project.coverImage === 'object' && project.coverImage !== null
+      ? [{ url: coverImageUrl, width: project.coverImage.width, height: project.coverImage.height }]
+      : []),
+    ...images,
+  ]
 
   return (
     <div className="storefront-project-gallery min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100 text-slate-800">
-      {/* ==== Fullscreen Hero Media Section ==== */}
-      <section className={hasVideo ? 'gallery-video-section' : 'relative h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-black'}>
-        {/* Hero Video or Image */}
-        <div className="absolute inset-0 z-0">
-          {hasVideo ? (
-            <HeroVideo desktopVideoUrl={heroVideoUrl} mobileVideoUrl={heroVideoUrl} desktopPosterUrl={coverImageUrl} mobilePosterUrl={coverImageUrl}
-              gallery={typeof project.heroVideo === 'object' && project.heroVideo ? { width: project.heroVideo.width, height: project.heroVideo.height } : {}} />
-          ) : heroMediaUrl ? (
-            <div className="relative w-full h-full bg-[#24201b]">
-              <Image
-                src={heroMediaUrl}
-                alt={project.title}
-                fill
-                priority
-                className="object-cover object-center"
-                sizes="100vw"
-                unoptimized
-              />
-            </div>
-          ) : (
-            <div className="w-full h-full bg-stone-900 flex items-center justify-center text-stone-500">
-              No Media
-            </div>
-          )}
-          {/* Subtle overlay for text readability - mobile only */}
-          <div className={hasVideo ? 'gallery-landscape-overlay absolute inset-0 bg-black/10 z-10 md:hidden' : 'absolute inset-0 bg-black/10 z-10 md:hidden'} />
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className={`${hasVideo ? 'gallery-landscape-indicator' : ''} absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-pulse`}>
-          <div className="w-[1px] h-16 bg-gradient-to-b from-white to-transparent" />
-        </div>
-      </section>
-
-      {/* ==== Main Content Container ==== */}
-      <div className="container mx-auto px-4 py-12 max-w-7xl">
+      <div className="container mx-auto px-4 pt-12 max-w-7xl">
         {/* ==== Header / Back Navigation ==== */}
         <nav aria-label="Back" className="mb-6 pt-2 md:pt-4">
           <Link
@@ -158,18 +124,20 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
           </h1>
         </div>
 
-        {/* ==== Masonry Gallery Grid Section (Full Width) ==== */}
-        {masonryImages.length > 0 && (
-          <div className="w-full mb-12">
-            <h2 className="text-xs uppercase tracking-[0.2em] text-[#B19375] font-semibold mb-6">
-              {locale === 'th' ? 'แกลเลอรีรูปภาพ' : 'Image Gallery'}
-            </h2>
-            <div className="md:ml-[calc(50%-50vw+2.5rem)] md:w-[calc(100vw-5rem)]">
-              <GalleryGridClient locale={locale} images={masonryImages} title={project.title} />
-            </div>
-          </div>
-        )}
+      </div>
 
+      {galleryImages.length > 0 && (
+        <div className="w-full mb-12">
+          <h2 className="container mx-auto px-4 max-w-7xl text-xs uppercase tracking-[0.2em] text-[#B19375] font-semibold mb-6">
+            {locale === 'th' ? 'แกลเลอรีรูปภาพ' : 'Image Gallery'}
+          </h2>
+          <div className="px-[3px]">
+            <GalleryGridClient locale={locale} images={galleryImages} title={project.title} hasCover={!!coverImageUrl} />
+          </div>
+        </div>
+      )}
+
+      <div className="container mx-auto px-4 pb-12 max-w-7xl">
         {/* ==== Content Area (60:40) below Grid ==== */}
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 border-t border-stone-200/60 pt-8 mt-8">
           {/* Left Column: Description & Tags */}
