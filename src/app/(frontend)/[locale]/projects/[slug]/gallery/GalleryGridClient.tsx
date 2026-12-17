@@ -92,46 +92,22 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
 
   if (images.length === 0) return null
 
-  // Structure the images into alternating rows of 1 and 2 images for desktop
-  interface GalleryItem {
-    image: GalleryImage
-    originalIndex: number
-  }
-
-  const rows: GalleryItem[][] = []
-  let i = 0
-  let isFullWidthRow = true
-  while (i < images.length) {
-    if (isFullWidthRow) {
-      rows.push([{ image: images[i], originalIndex: i }])
-      i += 1
-    } else {
-      if (i + 1 < images.length) {
-        rows.push([
-          { image: images[i], originalIndex: i },
-          { image: images[i + 1], originalIndex: i + 1 },
-        ])
-        i += 2
-      } else {
-        rows.push([{ image: images[i], originalIndex: i }])
-        i += 1
-      }
-    }
-    isFullWidthRow = !isFullWidthRow
+  const rows: { image: GalleryImage; originalIndex: number }[][] = []
+  for (let index = 0, rowIndex = 0; index < images.length; rowIndex++) {
+    const count = rowIndex % 2 === 0 ? 3 : 2
+    rows.push(images.slice(index, index + count).map((image, offset) => ({
+      image, originalIndex: index + offset,
+    })))
+    index += count
   }
 
   return (
     <div className="w-full flex flex-col gap-4">
       {rows.map((row, rowIndex) => {
-        const isSingle = row.length === 1
         return (
           <div
             key={rowIndex}
-            className={
-              isSingle
-                ? 'w-full'
-                : 'grid grid-cols-1 md:grid-cols-2 gap-4 w-full'
-            }
+            className={`grid grid-cols-1 ${rowIndex % 2 === 0 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4 w-full`}
           >
             {row.map((item) => (
               <motion.button
@@ -154,7 +130,7 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
                     width={item.image.width && item.image.height ? item.image.width : undefined}
                     height={item.image.width && item.image.height ? item.image.height : undefined}
                     style={{ aspectRatio: item.image.width && item.image.height ? undefined : 'auto 4 / 3' }}
-                    className="block w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="block w-full h-auto object-contain"
                     loading="lazy"
                   />
                   {/* Hover overlay indicator */}

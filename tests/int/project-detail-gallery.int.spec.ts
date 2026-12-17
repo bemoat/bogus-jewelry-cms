@@ -214,3 +214,35 @@ describe('localized project detail and gallery routes', () => {
     expect(gallery.alternates).toBeUndefined()
   })
 })
+
+describe('empty and partial project details', () => {
+  it('hides the entire card and retains consultation in both locales', async () => {
+    usePayloadProject({ source: { ...project, material: '  ', mainStones: [], sideStones: [], totalCaratWeight: '' } })
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      expect(html).not.toContain(locale === 'en' ? 'Project Details' : 'รายละเอียดงานสั่งทำ')
+      expect(html).toContain('https://lin.ee/')
+    }
+  })
+
+  it('shows only populated rows for a partial project in both locales', async () => {
+    usePayloadProject({ source: { ...project, mainStones: [], sideStones: [], totalCaratWeight: '' } })
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      expect(html).toContain(locale === 'en' ? 'Project Details' : 'รายละเอียดงานสั่งทำ')
+      expect(html).toContain(locale === 'en' ? 'Material' : 'วัสดุตัวเรือน')
+      expect(html).not.toContain('Center Stone')
+    }
+  })
+})
+
+it('retains stones with only a populated shape', async () => {
+  const stone = { ...project.mainStones[0], gemstone: '', shape: 'oval', caratWeight: '',
+    colorDiamond: '', clarityDiamond: '', cutGrading: '', origin: 'Thailand' }
+  usePayloadProject({ source: { ...project, material: '', mainStones: [stone], sideStones: [], totalCaratWeight: '' } })
+  for (const locale of ['en', 'th'] as const) {
+    const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+    expect(html).toContain(locale === 'en' ? 'Oval' : 'ทรงไข่')
+    expect(html).toContain(locale === 'en' ? 'Project Details' : 'รายละเอียดงานสั่งทำ')
+  }
+})
