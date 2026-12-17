@@ -14,9 +14,9 @@ export function SocialProof({ settings, locale }: { settings?: Settings | null; 
       : [],
   )
   if (!testimonials.length) return null
-  const heading = settings.heading?.trim() || (locale === 'th' ? 'คำชมจากลูกค้าของเรา' : 'Kind words from our clients')
+  const heading = settings.heading?.trim() || (locale === 'th' ? 'ถ้อยคำจากลูกค้าของเรา' : 'Kind words from our clients')
   return (
-    <section className="social-proof" aria-labelledby="social-proof-heading">
+    <section className="social-proof" lang={locale} aria-labelledby="social-proof-heading">
       <h2 id="social-proof-heading">{heading}</h2>
       <TestimonialCarousel testimonials={testimonials} locale={locale} />
     </section>

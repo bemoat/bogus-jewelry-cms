@@ -775,3 +775,165 @@ body.storefront:has(.storefront-loader[data-homepage="true"][data-active="true"]
   .testimonial-group { width: 100%; flex-wrap: wrap; padding: 0; }
   .testimonial-card { flex: 1 1 16rem; width: auto; }
 }
+
+/* Card-by-card scrolling */
+.testimonial-carousel--snap .testimonial-window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.testimonial-carousel--snap .testimonial-track {
+  width: max-content;
+  animation: none;
+}
+.testimonial-carousel--snap .testimonial-group {
+  width: max-content;
+  flex-wrap: nowrap;
+  padding-inline-end: var(--card-gap);
+}
+.testimonial-carousel--snap .testimonial-card {
+  flex: 0 0 auto;
+  width: var(--card-width);
+}
+.testimonial-carousel--snap {
+  --card-width: calc(100cqw * 0.8695);
+}
+.testimonial-carousel--snap .testimonial-copy { display: flex; }
+.testimonial-carousel--snap .testimonial-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.testimonial-carousel--snap:not(.testimonial-carousel--loop) .testimonial-copy { display: none; }
+@media (min-width: 768px) {
+  .testimonial-carousel--snap { --card-width: calc((100cqw - 1.35 * 16px) / 2.35); }
+}
+@media (min-width: 1024px) {
+  .testimonial-carousel--snap { --card-width: calc((100cqw - 2.25 * 18px) / 3.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-carousel--snap .testimonial-group { padding: 0; }
+}
+
+.testimonial-carousel--snap .testimonial-card {
+  border-radius: 1rem;
+  border-color: rgb(255 255 255 / 80%);
+  outline: 1px solid rgb(28 25 23 / 5%);
+  outline-offset: -1px;
+}
+.testimonial-carousel--snap .testimonial-controls { display: none; }
+.testimonial-carousel--snap .testimonial-window:focus-visible {
+  outline: 2px solid var(--storefront-bronze);
+  outline-offset: 3px;
+}
+
+.testimonial-carousel--snap .testimonial-card p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  text-align: center;
+}
+.testimonial-carousel--snap .testimonial-card p::before,
+.testimonial-carousel--snap .testimonial-card p::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 0;
+  height: 1px;
+  background-color: var(--storefront-bronze-light);
+}
+
+.testimonial-carousel--snap .testimonial-card {
+
+  justify-content: flex-start;
+}
+.testimonial-carousel--snap .testimonial-card p {
+  margin-block: auto;
+}
+
+@font-face {
+  font-family: "Social Proof Taviraj";
+  src: url("./fonts/Taviraj-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Quiet Stone testimonial styling */
+.social-proof {
+  --proof-text: #3d352f;
+  --proof-name: #69594c;
+  --proof-divider: #ab9984;
+  color: var(--proof-text);
+  font-family: var(--font-storefront), "Times New Roman", serif;
+}
+.social-proof:lang(th) {
+  font-family: "Social Proof Taviraj", serif;
+  letter-spacing: normal;
+}
+.social-proof h2 {
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--proof-text);
+  line-height: 1.5;
+  margin-bottom: clamp(2rem, 4vw, 4rem);
+}
+.testimonial-carousel--snap .testimonial-card {
+  background: #eee5d5;
+  color: var(--storefront-bronze);
+  border: 1px solid #e2dcd4;
+  border-radius: 16px;
+  outline: none;
+  box-shadow: none;
+  padding: 24px;
+  gap: 32px;
+  justify-content: flex-start;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: normal;
+}
+.testimonial-carousel--snap .testimonial-card blockquote {
+  text-align: left;
+  line-height: 1.85;
+}
+.testimonial-carousel--snap .testimonial-card p {
+  margin: auto 0 0;
+  color: var(--storefront-bronze);
+  font-size: 15px;
+  font-weight: 400;
+  gap: 16px;
+}
+.testimonial-carousel--snap .testimonial-card p::before,
+.testimonial-carousel--snap .testimonial-card p::after {
+  background-color: var(--proof-divider);
+}
+@media (min-width: 768px) {
+  .social-proof h2 { font-size: 36px; }
+  .testimonial-carousel--snap .testimonial-card {
+    padding: 36px;
+    font-size: 17px;
+  }
+}
+
+.social-proof .testimonial-card p:lang(th) {
+  font-family: "Social Proof Taviraj", serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-carousel--snap .testimonial-track,
+  .testimonial-carousel--snap .testimonial-group {
+    width: 100%;
+  }
+  .testimonial-carousel--snap .testimonial-group {
+    flex-wrap: wrap;
+    padding-inline-end: 0;
+  }
+  .testimonial-carousel--snap .testimonial-card {
+    flex: 1 1 16rem;
+    width: auto;
+  }
+}
