@@ -30,6 +30,10 @@ describe('justified gallery', () => {
     const html = renderToStaticMarkup(React.createElement(GalleryGridClient, { images, title: 'Project' }))
     const doc = new DOMParser().parseFromString(html, 'text/html')
     expect(Array.from(doc.querySelectorAll('img'), img => img.getAttribute('src'))).toEqual(images.map(image => image.url))
+    for (const button of doc.querySelectorAll('button')) {
+      expect(button.classList.contains('md:p-0')).toBe(true)
+      expect(button.classList.contains('md:transition-shadow')).toBe(true)
+    }
     expect(Array.from(doc.querySelectorAll('button'), button => button.getAttribute('aria-label')))
       .toEqual(images.map((_, index) => `Open image ${index + 1}`))
   })
