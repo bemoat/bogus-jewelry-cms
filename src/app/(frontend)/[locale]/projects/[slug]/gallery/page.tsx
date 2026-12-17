@@ -131,7 +131,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
           <h2 className="container mx-auto px-4 max-w-7xl text-xs uppercase tracking-[0.2em] text-[#B19375] font-semibold mb-6">
             {locale === 'th' ? 'แกลเลอรีรูปภาพ' : 'Image Gallery'}
           </h2>
-          <div className="px-[3px]">
+          <div className="px-[3px] lg:px-[200px]">
             <GalleryGridClient locale={locale} images={galleryImages} title={project.title} hasCover={!!coverImageUrl} />
           </div>
         </div>

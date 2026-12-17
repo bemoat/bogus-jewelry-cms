@@ -118,6 +118,7 @@ describe('localized project detail and gallery routes', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(await ProjectGalleryPage({ params: Promise.resolve({ locale, slug: '41' }) }))
       expect(html).not.toContain('src="/api/media/file/hero.mp4"')
+      expect(html).toContain('px-[3px] lg:px-[200px]')
       expect(html).toContain('href="/' + locale + '/projects/41"')
       expect(html).toContain('href="https://lin.ee/qiRJtnY"')
       expect(html).toContain('src="/api/media/file/detail.jpg"')
