@@ -237,7 +237,11 @@ describe('catalog migration', () => {
         .bind('media')
         .run()
 
-      await migrations.at(-1)?.down({ ...migrationArgs } satisfies MigrateDownArgs)
+      const catalogIndex = migrations.findIndex((migration) => migration.name === '20261212_092956_catalog_collections')
+      if (catalogIndex < 0) throw new Error('Catalog migration missing')
+      for (const migration of migrations.slice(catalogIndex).reverse()) {
+        await migration.down({ ...migrationArgs } satisfies MigrateDownArgs)
+      }
 
       const remainingCatalogTables = await d1
         .prepare(

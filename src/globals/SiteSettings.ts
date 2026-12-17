@@ -32,6 +32,24 @@ export const SiteSettings: GlobalConfig = {
       label: 'Main Page Settings',
       fields: [
         {
+          name: 'socialProof',
+          type: 'group',
+          label: { en: 'Client testimonials', th: 'คำชมจากลูกค้า' },
+          fields: [
+            { name: 'enabled', type: 'checkbox', defaultValue: false },
+            { name: 'heading', type: 'text', localized: true },
+            {
+              name: 'testimonials',
+              type: 'array',
+              admin: { description: 'Publish only genuine testimonials with client permission.' },
+              fields: [
+                { name: 'message', type: 'textarea', localized: true, required: true },
+                { name: 'clientName', type: 'text', required: true },
+              ],
+            },
+          ],
+        },
+        {
           name: 'heroSection',
           type: 'group',
           label: 'Hero Section',

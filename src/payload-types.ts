@@ -905,6 +905,20 @@ export interface SeoSetting {
 export interface SiteSetting {
   id: number;
   mainPage?: {
+    socialProof?: {
+      enabled?: boolean | null;
+      heading?: string | null;
+      /**
+       * Publish only genuine testimonials with client permission.
+       */
+      testimonials?:
+        | {
+            message: string;
+            clientName: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
     heroSection?: {
       desktopVideo?: (number | null) | Media;
       mobileVideo?: (number | null) | Media;
@@ -934,6 +948,19 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   mainPage?:
     | T
     | {
+        socialProof?:
+          | T
+          | {
+              enabled?: T;
+              heading?: T;
+              testimonials?:
+                | T
+                | {
+                    message?: T;
+                    clientName?: T;
+                    id?: T;
+                  };
+            };
         heroSection?:
           | T
           | {

@@ -14,6 +14,7 @@ import {
 import { isLocale } from '../locale'
 import MasonryGallery from '@/components/features/MasonryGallery'
 import { HeroVideo } from './HeroVideo'
+import { SocialProof } from './SocialProof'
 
 type HomeProps = { params: Promise<{ locale: string }> }
 
@@ -89,6 +90,7 @@ export default async function HomePage({ params }: HomeProps) {
   const siteSettings = await payload
     .findGlobal({
       slug: 'site-settings',
+      locale,
       depth: 1,
       overrideAccess: true,
     })
@@ -146,6 +148,7 @@ export default async function HomePage({ params }: HomeProps) {
           <h1 className="storefront-visually-hidden">{locale === 'th' ? 'เครื่องประดับสั่งทำ BOGUS Jewelry' : 'BOGUS Jewelry — Bespoke Jewelry'}</h1>
         </div>
       </section>
+      <SocialProof settings={siteSettings?.mainPage?.socialProof} locale={locale} />
       {featuredProjects.length > 0 && (
         <div className="storefront-projects bg-[#FDFBF7] selection:bg-yellow-100">
           <MasonryGallery
