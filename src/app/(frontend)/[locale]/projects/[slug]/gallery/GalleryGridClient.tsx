@@ -1,6 +1,5 @@
 'use client'
 
-import { justifiedRows } from './justifiedRows'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -34,9 +33,10 @@ interface GalleryGridClientProps {
   images: GalleryImage[]
   title: string
   locale?: 'en' | 'th'
+  hasCover?: boolean
 }
 
-export default function GalleryGridClient({ images, title, locale = 'en' }: GalleryGridClientProps) {
+export default function GalleryGridClient({ images, title, locale = 'en', hasCover = false }: GalleryGridClientProps) {
   const labels = locale === 'th'
     ? { close: 'ปิดแกลเลอรี', prev: 'ภาพก่อนหน้า', next: 'ภาพถัดไป', open: 'เปิดภาพ' }
     : { close: 'Close gallery', prev: 'Previous image', next: 'Next image', open: 'Open image' }
@@ -97,82 +97,36 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [lightboxIndex, handlePrev, handleNext])
 
-  const [size, setSize] = useState({ width: 0, gap: 16 })
-  const [naturalRatios, setNaturalRatios] = useState<Record<string, number>>({})
-
-  useEffect(() => {
-    const grid = gridRef.current
-    if (!grid || typeof ResizeObserver === 'undefined') return
-    const measure = () => {
-      const width = grid.getBoundingClientRect().width
-      const gap = parseFloat(getComputedStyle(grid).rowGap) || 16
-      setSize(previous => previous.width === width && previous.gap === gap ? previous : { width, gap })
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(grid)
-    return () => observer.disconnect()
-  }, [images.length])
-
   if (images.length === 0) return null
-
-  const ratios = images.map(image => image.width && image.height && image.width > 0 && image.height > 0
-    ? image.width / image.height : naturalRatios[image.url] || 4 / 3)
-  const rows = size.width > 0
-    ? justifiedRows(ratios, size.width, size.gap)
-    : images.map((_, index) => ({ start: index, end: index + 1, height: 0 }))
 
   return (
     <div className="w-full">
-      <div ref={gridRef} className="flex flex-col gap-4 w-full">
-        {rows.map(({ start, end, height }) => (
-          <div key={start} className="contents md:flex md:justify-center md:gap-4">
-            {images.slice(start, end).map((image, offset) => {
-              const originalIndex = start + offset
-              const dimensions = {
-                '--tile-width': height ? `${height * ratios[originalIndex]}px` : '100%',
-                '--row-height': height ? `${height}px` : 'auto',
-              } as React.CSSProperties
-              return (
-                <motion.button
-                  type="button"
-                  data-gallery-index={originalIndex}
-                  aria-label={`${labels.open} ${originalIndex + 1}`}
-                  key={`${image.url}-${originalIndex}`}
-                  initial={{ y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
-                  onClick={(event) => {
-                    opener.current = event.currentTarget
-                    setLightboxIndex(originalIndex)
-                  }}
-                  style={dimensions}
-                  className="relative block w-full md:w-[var(--tile-width)] md:h-[var(--row-height)] md:flex-none overflow-hidden rounded-xl border border-stone-200/50 md:border-0 bg-[#eee5d5] ring-1 ring-inset ring-stone-200/50 cursor-pointer shadow-sm group hover:shadow-md transition-all md:transition-shadow md:p-0 duration-300"
-                >
-                  <span className="relative block w-full h-auto md:h-full">
-                    <img
-                      src={image.url}
-                      alt={`${title} gallery image ${originalIndex + 1}`}
-                      width={image.width && image.height ? image.width : undefined}
-                      height={image.width && image.height ? image.height : undefined}
-                      style={{ aspectRatio: image.width && image.height ? undefined : 'auto 4 / 3' }}
-                      onLoad={(event) => {
-                        const { naturalWidth, naturalHeight } = event.currentTarget
-                        if (!(image.width && image.height && image.width > 0 && image.height > 0) && naturalWidth && naturalHeight) {
-                          const ratio = naturalWidth / naturalHeight
-                          setNaturalRatios(previous => previous[image.url] === ratio ? previous : { ...previous, [image.url]: ratio })
-                        }
-                      }}
-                      className="block w-full h-auto md:h-full object-contain"
-                      loading="lazy"
-                    />
-                    <span className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" />
-                  </span>
-                </motion.button>
-              )
-            })}
-          </div>
-        ))}
+      <div ref={gridRef} className="grid grid-cols-2 gap-[3px]">
+        {images.map((image, originalIndex) => {
+          const cover = hasCover && originalIndex === 0
+          return (
+            <motion.button
+              type="button"
+              data-gallery-index={originalIndex}
+              aria-label={`${labels.open} ${originalIndex + 1}`}
+              key={`${image.url}-${originalIndex}`}
+              onClick={(event) => {
+                opener.current = event.currentTarget
+                setLightboxIndex(originalIndex)
+              }}
+              className={`block w-full min-w-0 p-0 border-0 cursor-pointer ${cover ? 'col-span-2' : 'aspect-square bg-[#f5f3ef]'}`}
+            >
+              <img
+                src={image.url}
+                alt={`${title} gallery image ${originalIndex + 1}`}
+                width={image.width && image.height ? image.width : undefined}
+                height={image.width && image.height ? image.height : undefined}
+                className={`block w-full object-contain ${cover ? 'h-auto' : 'h-full'}`}
+                loading={cover ? 'eager' : 'lazy'}
+              />
+            </motion.button>
+          )
+        })}
       </div>
 
       {/* ==== Fullscreen Lightbox Modal ==== */}
