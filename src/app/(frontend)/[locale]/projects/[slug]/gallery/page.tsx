@@ -6,6 +6,8 @@ import { isLocale, type Locale } from '@/app/(frontend)/locale'
 import { createRouteMetadata, getSeoConfig } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
+import { HeroVideo } from '@/app/(frontend)/[locale]/HeroVideo'
 
 import { ArrowLeft } from 'lucide-react'
 import GalleryGridClient from './GalleryGridClient'
@@ -79,7 +81,11 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
     return null
   }
 
+  const heroVideoUrl = typeof project.heroVideo === 'object' && project.heroVideo?.mimeType?.startsWith('video/') ? getImageUrl(project.heroVideo) || '' : ''
   const coverImageUrl = project.coverImage && typeof project.coverImage === 'object' && project.coverImage.mimeType?.startsWith('image/') ? getImageUrl(project.coverImage) : null
+  const hasVideo = !!heroVideoUrl
+  const heroMediaUrl = hasVideo ? heroVideoUrl : coverImageUrl
+
   const images = Array.isArray(project.images)
     ? project.images.flatMap((image) => {
         const url = getImageUrl(image)
@@ -102,6 +108,40 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
 
   return (
     <div className="storefront-project-gallery min-h-screen bg-[#FDFBF7] font-sans selection:bg-yellow-100 text-slate-800">
+      {/* ==== Fullscreen Hero Media Section ==== */}
+      <section className={hasVideo ? 'gallery-video-section' : 'relative h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-black'}>
+        {/* Hero Video or Image */}
+        <div className="absolute inset-0 z-0">
+          {hasVideo ? (
+            <HeroVideo desktopVideoUrl={heroVideoUrl} mobileVideoUrl={heroVideoUrl} desktopPosterUrl={coverImageUrl} mobilePosterUrl={coverImageUrl}
+              gallery={typeof project.heroVideo === 'object' && project.heroVideo ? { width: project.heroVideo.width, height: project.heroVideo.height } : {}} />
+          ) : heroMediaUrl ? (
+            <div className="relative w-full h-full bg-[#24201b]">
+              <Image
+                src={heroMediaUrl}
+                alt={project.title}
+                fill
+                priority
+                className="object-cover object-center"
+                sizes="100vw"
+                unoptimized
+              />
+            </div>
+          ) : (
+            <div className="w-full h-full bg-stone-900 flex items-center justify-center text-stone-500">
+              No Media
+            </div>
+          )}
+          {/* Subtle overlay for text readability - mobile only */}
+          <div className={hasVideo ? 'gallery-landscape-overlay absolute inset-0 bg-black/10 z-10 md:hidden' : 'absolute inset-0 bg-black/10 z-10 md:hidden'} />
+        </div>
+
+        {/* Scroll Indicator */}
+        <div className={`${hasVideo ? 'gallery-landscape-indicator' : ''} absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-pulse`}>
+          <div className="w-[1px] h-16 bg-gradient-to-b from-white to-transparent" />
+        </div>
+      </section>
+
       <div className="container mx-auto px-4 pt-12 max-w-7xl">
         {/* ==== Header / Back Navigation ==== */}
         <nav aria-label="Back" className="mb-6 pt-2 md:pt-4">
