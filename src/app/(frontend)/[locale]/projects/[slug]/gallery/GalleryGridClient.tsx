@@ -92,44 +92,30 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
 
   if (images.length === 0) return null
 
-  const rows: { image: GalleryImage; originalIndex: number }[][] = []
-  for (let index = 0, rowIndex = 0; index < images.length; rowIndex++) {
-    const count = rowIndex % 2 === 0 ? 3 : 2
-    rows.push(images.slice(index, index + count).map((image, offset) => ({
-      image, originalIndex: index + offset,
-    })))
-    index += count
-  }
-
   return (
-    <div className="w-full flex flex-col gap-4">
-      {rows.map((row, rowIndex) => {
-        return (
-          <div
-            key={rowIndex}
-            className={`grid grid-cols-1 ${rowIndex % 2 === 0 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4 w-full`}
-          >
-            {row.map((item) => (
+    <div className="w-full">
+      <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
+        {images.map((image, originalIndex) => (
               <motion.button
                 type="button"
-                aria-label={`${labels.open} ${item.originalIndex + 1}`}
-                key={`${item.image.url}-${item.originalIndex}`}
+                aria-label={`${labels.open} ${originalIndex + 1}`}
+                key={`${image.url}-${originalIndex}`}
                 initial={{ y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
                 onClick={(event) => {
                   opener.current = event.currentTarget
-                  setLightboxIndex(item.originalIndex)
+                  setLightboxIndex(originalIndex)
                 }}
-                className="relative w-full overflow-hidden rounded-xl border border-stone-200/50 bg-[#eee5d5] cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
+                className="relative block w-full break-inside-avoid mb-4 last:mb-0 overflow-hidden rounded-xl border border-stone-200/50 bg-[#eee5d5] cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
               >
                 <span className="relative block w-full h-auto">
                   <img
-                    src={item.image.url}
-                    alt={`${title} gallery image ${item.originalIndex + 1}`}
-                    width={item.image.width && item.image.height ? item.image.width : undefined}
-                    height={item.image.width && item.image.height ? item.image.height : undefined}
-                    style={{ aspectRatio: item.image.width && item.image.height ? undefined : 'auto 4 / 3' }}
+                    src={image.url}
+                    alt={`${title} gallery image ${originalIndex + 1}`}
+                    width={image.width && image.height ? image.width : undefined}
+                    height={image.width && image.height ? image.height : undefined}
+                    style={{ aspectRatio: image.width && image.height ? undefined : 'auto 4 / 3' }}
                     className="block w-full h-auto object-contain"
                     loading="lazy"
                   />
@@ -137,10 +123,8 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
                   <span className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" />
                 </span>
               </motion.button>
-            ))}
-          </div>
-        )
-      })}
+        ))}
+      </div>
 
       {/* ==== Fullscreen Lightbox Modal ==== */}
       <AnimatePresence>
