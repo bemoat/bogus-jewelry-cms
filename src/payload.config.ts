@@ -18,6 +18,7 @@ import { Tags } from './collections/Tags'
 import { Projects } from './collections/Projects'
 import { SeoSettings } from './globals/SeoSettings'
 import { SiteSettings } from './globals/SiteSettings'
+import { mediaBodyParser } from './lib/mediaUploadLimits'
 import { isPayloadBuildContext } from './lib/payloadBuildContext'
 import { projectReorderAdminViews } from './admin/projectReorderAdminViews'
 
@@ -128,6 +129,7 @@ export default buildConfig({
       views: projectReorderAdminViews,
     },
   },
+  bodyParser: mediaBodyParser,
   collections: [Users, Media, Categories, Tags, Projects],
   globals: [SeoSettings, SiteSettings],
   editor: lexicalEditor(),
