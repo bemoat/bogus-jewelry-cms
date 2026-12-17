@@ -147,7 +147,7 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
                     setLightboxIndex(originalIndex)
                   }}
                   style={dimensions}
-                  className="relative block w-full md:w-[var(--tile-width)] md:h-[var(--row-height)] md:flex-none overflow-hidden rounded-xl border border-stone-200/50 md:border-0 bg-[#eee5d5] ring-1 ring-inset ring-stone-200/50 cursor-pointer shadow-sm group hover:shadow-md transition-all duration-300"
+                  className="relative block w-full md:w-[var(--tile-width)] md:h-[var(--row-height)] md:flex-none overflow-hidden rounded-xl border border-stone-200/50 md:border-0 bg-[#eee5d5] ring-1 ring-inset ring-stone-200/50 cursor-pointer shadow-sm group hover:shadow-md transition-all md:transition-shadow md:p-0 duration-300"
                 >
                   <span className="relative block w-full h-auto md:h-full">
                     <img
