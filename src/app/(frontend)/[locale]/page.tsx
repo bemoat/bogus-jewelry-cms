@@ -11,7 +11,7 @@ import {
   serializeJsonLd,
   storefrontLanguages,
 } from '@/lib/seo'
-import { isLocale, storefrontCopy } from '../locale'
+import { isLocale } from '../locale'
 import MasonryGallery from '@/components/features/MasonryGallery'
 import { HeroVideo } from './HeroVideo'
 
@@ -145,13 +145,6 @@ export default async function HomePage({ params }: HomeProps) {
         <div className="storefront-hero-copy">
           <h1 className="storefront-visually-hidden">{locale === 'th' ? 'เครื่องประดับสั่งทำ BOGUS Jewelry' : 'BOGUS Jewelry — Bespoke Jewelry'}</h1>
         </div>
-      </section>
-      <section className="container mx-auto px-4 py-8 text-center">
-        <p>{locale === 'th' ? 'สำรวจผลงานเครื่องประดับสั่งทำและอัญมณีของเรา' : 'Explore our bespoke jewelry and gemstone designs.'}</p>
-        <nav className="mt-4 flex justify-center gap-6">
-          <Link href={'/' + locale + '/projects'}>{storefrontCopy[locale].projects}</Link>
-          <Link href={'/' + locale + '/contact'}>{storefrontCopy[locale].contactLink}</Link>
-        </nav>
       </section>
       {featuredProjects.length > 0 && (
         <div className="storefront-projects bg-[#FDFBF7] selection:bg-yellow-100">

@@ -20,6 +20,14 @@
   box-sizing: border-box;
 }
 
+/* Constrain the storefront viewport while leaving nested scrollers independent. */
+html:has(> .storefront),
+.storefront {
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
 .storefront {
   --storefront-cream: #fdfbf7;
   --storefront-charcoal: #0c0c0c;
