@@ -1,5 +1,6 @@
 'use client'
 
+import { justifiedRows } from './justifiedRows'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -43,13 +44,19 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
   const closeButton = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const opener = useRef<HTMLButtonElement | null>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
   const isOpen = lightboxIndex !== null
 
   useEffect(() => {
     if (!isOpen) return
     closeButton.current?.focus()
     const trigger = opener.current
-    return () => trigger?.focus()
+    const grid = gridRef.current
+    const index = trigger?.dataset.galleryIndex
+    return () => {
+      if (trigger?.isConnected) trigger.focus()
+      else if (index !== undefined) grid?.querySelector<HTMLButtonElement>(`[data-gallery-index="${index}"]`)?.focus()
+    }
   }, [isOpen])
 
   const handlePrev = useCallback(() => {
@@ -90,39 +97,81 @@ export default function GalleryGridClient({ images, title, locale = 'en' }: Gall
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [lightboxIndex, handlePrev, handleNext])
 
+  const [size, setSize] = useState({ width: 0, gap: 16 })
+  const [naturalRatios, setNaturalRatios] = useState<Record<string, number>>({})
+
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid || typeof ResizeObserver === 'undefined') return
+    const measure = () => {
+      const width = grid.getBoundingClientRect().width
+      const gap = parseFloat(getComputedStyle(grid).rowGap) || 16
+      setSize(previous => previous.width === width && previous.gap === gap ? previous : { width, gap })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [images.length])
+
   if (images.length === 0) return null
+
+  const ratios = images.map(image => image.width && image.height && image.width > 0 && image.height > 0
+    ? image.width / image.height : naturalRatios[image.url] || 4 / 3)
+  const rows = size.width > 0
+    ? justifiedRows(ratios, size.width, size.gap)
+    : images.map((_, index) => ({ start: index, end: index + 1, height: 0 }))
 
   return (
     <div className="w-full">
-      <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
-        {images.map((image, originalIndex) => (
-              <motion.button
-                type="button"
-                aria-label={`${labels.open} ${originalIndex + 1}`}
-                key={`${image.url}-${originalIndex}`}
-                initial={{ y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                onClick={(event) => {
-                  opener.current = event.currentTarget
-                  setLightboxIndex(originalIndex)
-                }}
-                className="relative block w-full break-inside-avoid mb-4 last:mb-0 overflow-hidden rounded-xl border border-stone-200/50 bg-[#eee5d5] cursor-pointer shadow-sm group hover:shadow-md hover:border-stone-300/80 transition-all duration-300"
-              >
-                <span className="relative block w-full h-auto">
-                  <img
-                    src={image.url}
-                    alt={`${title} gallery image ${originalIndex + 1}`}
-                    width={image.width && image.height ? image.width : undefined}
-                    height={image.width && image.height ? image.height : undefined}
-                    style={{ aspectRatio: image.width && image.height ? undefined : 'auto 4 / 3' }}
-                    className="block w-full h-auto object-contain"
-                    loading="lazy"
-                  />
-                  {/* Hover overlay indicator */}
-                  <span className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" />
-                </span>
-              </motion.button>
+      <div ref={gridRef} className="flex flex-col gap-4 w-full">
+        {rows.map(({ start, end, height }) => (
+          <div key={start} className="contents md:flex md:justify-center md:gap-4">
+            {images.slice(start, end).map((image, offset) => {
+              const originalIndex = start + offset
+              const dimensions = {
+                '--tile-width': height ? `${height * ratios[originalIndex]}px` : '100%',
+                '--row-height': height ? `${height}px` : 'auto',
+              } as React.CSSProperties
+              return (
+                <motion.button
+                  type="button"
+                  data-gallery-index={originalIndex}
+                  aria-label={`${labels.open} ${originalIndex + 1}`}
+                  key={`${image.url}-${originalIndex}`}
+                  initial={{ y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  onClick={(event) => {
+                    opener.current = event.currentTarget
+                    setLightboxIndex(originalIndex)
+                  }}
+                  style={dimensions}
+                  className="relative block w-full md:w-[var(--tile-width)] md:h-[var(--row-height)] md:flex-none overflow-hidden rounded-xl border border-stone-200/50 md:border-0 bg-[#eee5d5] ring-1 ring-inset ring-stone-200/50 cursor-pointer shadow-sm group hover:shadow-md transition-all duration-300"
+                >
+                  <span className="relative block w-full h-auto md:h-full">
+                    <img
+                      src={image.url}
+                      alt={`${title} gallery image ${originalIndex + 1}`}
+                      width={image.width && image.height ? image.width : undefined}
+                      height={image.width && image.height ? image.height : undefined}
+                      style={{ aspectRatio: image.width && image.height ? undefined : 'auto 4 / 3' }}
+                      onLoad={(event) => {
+                        const { naturalWidth, naturalHeight } = event.currentTarget
+                        if (!(image.width && image.height && image.width > 0 && image.height > 0) && naturalWidth && naturalHeight) {
+                          const ratio = naturalWidth / naturalHeight
+                          setNaturalRatios(previous => previous[image.url] === ratio ? previous : { ...previous, [image.url]: ratio })
+                        }
+                      }}
+                      className="block w-full h-auto md:h-full object-contain"
+                      loading="lazy"
+                    />
+                    <span className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center" />
+                  </span>
+                </motion.button>
+              )
+            })}
+          </div>
         ))}
       </div>
 

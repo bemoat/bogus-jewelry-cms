@@ -164,7 +164,7 @@ export default async function ProjectGalleryPage({ params }: PageProps) {
             <h2 className="text-xs uppercase tracking-[0.2em] text-[#B19375] font-semibold mb-6">
               {locale === 'th' ? 'แกลเลอรีรูปภาพ' : 'Image Gallery'}
             </h2>
-            <div className="md:relative md:left-1/2 md:w-[calc(100vw-5rem)] md:-translate-x-1/2">
+            <div className="md:ml-[calc(50%-50vw+2.5rem)] md:w-[calc(100vw-5rem)]">
               <GalleryGridClient locale={locale} images={masonryImages} title={project.title} />
             </div>
           </div>
