@@ -15,7 +15,7 @@ const copy = {
     lead: 'ตัวเลขหน้า K บอกสัดส่วนทองคำในโลหะผสม',
     detail: 'ยิ่งตัวเลขสูง ยิ่งมีทองคำมาก',
     note: 'ตัวเลขแสดงสัดส่วนโดยน้ำหนักตามค่าความบริสุทธิ์อ้างอิง',
-    illustration: 'ภาพนี้ไม่แสดงสีจริงหรือการเรียงชั้นของโลหะในชิ้นงาน',
+    illustration: 'แท่งส่วนผสมแสดงสัดส่วน เฉดหลังผสมเป็นภาพประกอบและไม่ใช่สีจริงของชิ้นงาน',
   },
   en: {
     source: 'Source',
@@ -25,7 +25,7 @@ const copy = {
     detail: 'The higher the number, the more gold it contains.',
     note: 'Percentages are by weight, based on the reference fineness marks.',
     illustration:
-      'The colours and divisions show proportions, not the actual colour or layers of metal in the piece.',
+      'The composition divisions show proportions. The finished shade is illustrative and does not show the actual colour of a piece.',
   },
 }
 
