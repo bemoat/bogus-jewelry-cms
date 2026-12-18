@@ -14,6 +14,7 @@ import { GEMSTONE_CONSTANTS } from '@/constants/gemstones'
 import type { Metadata } from 'next'
 import { createRouteMetadata, getSeoConfig, publicMediaUrl, projectStructuredData, serializeJsonLd } from '@/lib/seo'
 import type { Project } from '@/payload-types'
+import { CustomerQuote } from './CustomerQuote'
 
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`
@@ -96,6 +97,19 @@ export default async function ProjectDetailPage(props: PageProps) {
   if (!project) {
     notFound()
   }
+
+  // Keep the original project fallback, but never borrow a quote or name from the other locale.
+  const customerQuote = project.customerQuote?.message?.trim()
+    ? await payload.find({
+      collection: 'projects',
+      where: { id: { equals: slug } },
+      locale,
+      fallbackLocale: false,
+      depth: 0,
+      limit: 1,
+      select: { customerQuote: true },
+    }).then(({ docs }) => docs[0]?.customerQuote)
+    : undefined
 
   const getCategoryTitle = (cat: unknown) => {
     if (!cat) return 'Uncategorized'
@@ -541,6 +555,8 @@ export default async function ProjectDetailPage(props: PageProps) {
               {React.Children.toArray(detailRows)}
             </div>
             )}
+
+            <CustomerQuote locale={locale} quote={customerQuote} />
 
             {/* CTA Button */}
             <div className="w-full max-w-sm sm:max-w-md">

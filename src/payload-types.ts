@@ -211,6 +211,13 @@ export interface Project {
   sortOrder?: number | null;
   title: string;
   description?: string | null;
+  customerQuote?: {
+    /**
+     * Use only an approved quote about this project. Leave blank to hide it in this language.
+     */
+    message?: string | null;
+    attribution?: string | null;
+  };
   totalCaratWeight?: string | null;
   material?:
     | (
@@ -773,6 +780,12 @@ export interface ProjectsSelect<T extends boolean = true> {
   sortOrder?: T;
   title?: T;
   description?: T;
+  customerQuote?:
+    | T
+    | {
+        message?: T;
+        attribution?: T;
+      };
   totalCaratWeight?: T;
   material?: T;
   category?: T;
