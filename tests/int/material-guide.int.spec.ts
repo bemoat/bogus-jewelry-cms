@@ -25,10 +25,12 @@ describe('Material Guide', () => {
       ]) {
         const sample = within(screen.getByRole('region', { name: grade }))
         expect(sample.getByText(/ตราความบริสุทธิ์|Fineness mark/).textContent).toContain(mark)
-        expect(sample.getByText(gold).textContent).toContain(`${gold} ${left}`)
-        expect(sample.getByText(other).textContent).toContain(`${other} ${right}`)
+        for (const label of sample.getAllByText(gold))
+          expect(label.textContent).toContain(`${gold} ${left}`)
+        for (const label of sample.getAllByText(other))
+          expect(label.textContent).toContain(`${other} ${right}`)
       }
-      expect(screen.getByText(new RegExp(unit))).toBeTruthy()
+      expect(screen.getAllByText(new RegExp(unit)).length).toBeGreaterThan(0)
       expect(
         screen.getByRole('link', { name: 'Birmingham Assay Office' }).getAttribute('href'),
       ).toBe(
