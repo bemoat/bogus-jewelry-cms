@@ -113,6 +113,50 @@ describe('localized project detail and gallery routes', () => {
     }
   })
 
+  it('places the translated customer quote before consultation, with optional attribution', async () => {
+    const translations = {
+      en: { message: '  The ring fits beautifully.  ', attribution: '  Pat  ' },
+      th: { message: 'ขนาดแหวนพอดีมากค่ะ', attribution: '  ' },
+    }
+    getPayloadMock.mockResolvedValue({
+      find: async ({ locale }: { locale: 'en' | 'th' }) => ({
+        docs: [{ ...project, customerQuote: translations[locale] }],
+      }),
+    })
+
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale, slug: '41' }) }))
+      const document = new DOMParser().parseFromString(html, 'text/html')
+      const quote = document.querySelector('blockquote')
+      const consultation = document.querySelector('a[href="https://lin.ee/qiRJtnY"]')
+      expect(quote?.textContent).toBe(translations[locale].message.trim())
+      expect(quote?.closest('figure')?.querySelector('figcaption')?.textContent).toBe(locale === 'en' ? 'Pat' : undefined)
+      expect(document.getElementById('customer-quote-label')?.textContent).toBe(locale === 'th' ? 'เสียงจากลูกค้า' : 'Client Note')
+      expect(quote?.compareDocumentPosition(consultation!) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    }
+  })
+
+  it('omits an absent or blank quote without falling back to a different language', async () => {
+    for (const message of [null, '   \n  ']) {
+      getPayloadMock.mockResolvedValue({
+        find: async ({ fallbackLocale }: { fallbackLocale?: false }) => ({
+          docs: [{
+            ...project,
+            customerQuote: {
+              message: fallbackLocale === false ? message : 'รีวิวจากอีกภาษา',
+              attribution: 'Do not show attribution alone',
+            },
+          }],
+        }),
+      })
+      const html = renderToStaticMarkup(await ProjectDetailPage({ params: Promise.resolve({ locale: 'en', slug: '41' }) }))
+      expect(html).not.toContain('<blockquote')
+      expect(html).not.toContain('Do not show attribution alone')
+      expect(html).not.toContain('รีวิวจากอีกภาษา')
+      expect(html).toContain('href="https://lin.ee/qiRJtnY"')
+    }
+  })
+
   it('renders a separate video hero and the cover grid in both locales', async () => {
     usePayloadProject()
     for (const locale of ['en', 'th'] as const) {

@@ -253,6 +253,31 @@ export const Projects: CollectionConfig = {
               localized: true,
             },
             {
+              name: 'customerQuote',
+              type: 'group',
+              label: { en: 'Customer Quote', th: 'คำรีวิวจากลูกค้า' },
+              fields: [
+                {
+                  name: 'message',
+                  type: 'textarea',
+                  label: { en: 'Quote', th: 'ข้อความรีวิว' },
+                  localized: true,
+                  admin: {
+                    description: {
+                      en: 'Use only an approved quote about this project. Leave blank to hide it in this language.',
+                      th: 'ใส่เฉพาะรีวิวที่ได้รับอนุญาตและตรงกับชิ้นงานนี้ เว้นว่างเพื่อไม่แสดงในภาษานี้',
+                    },
+                  },
+                },
+                {
+                  name: 'attribution',
+                  type: 'text',
+                  label: { en: 'Public attribution (optional)', th: 'ชื่อที่อนุญาตให้แสดง (ไม่บังคับ)' },
+                  localized: true,
+                },
+              ],
+            },
+            {
               type: 'row',
               fields: [
                 {
