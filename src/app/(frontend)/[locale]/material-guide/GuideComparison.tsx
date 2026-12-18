@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Locale } from '../../locale'
-import { alloyFixture, grades, metalNames, shades, type Metal } from './gold-alloy.fixture'
+import { grades } from './guide-data'
 import ShadePicker from './ShadePicker'
 import styles from './guide.module.css'
 
@@ -8,19 +8,15 @@ const copy = {
   th: {
     group: 'เลือกเฉดทอง',
     gold: 'ทองคำ',
-    other: 'โลหะอื่น',
+    other: 'อัลลอย',
     mark: 'ตราความบริสุทธิ์',
-    weight: 'เปอร์เซ็นต์โดยน้ำหนักรวมของเนื้อโลหะ',
-    warning: 'ข้อมูลสมมติเพื่อทดสอบเท่านั้น ไม่ใช่สูตรจริงหรือข้อมูลสินค้า Bogus',
     visual: 'เฉดภาพใช้เพื่ออธิบายเท่านั้น ไม่ใช่สีจริงของชิ้นงาน',
   },
   en: {
     group: 'Choose a gold shade',
     gold: 'Gold',
-    other: 'Other metals',
+    other: 'Alloy',
     mark: 'Fineness mark',
-    weight: 'Percentages by total alloy weight',
-    warning: 'Fictional test data only. Not real formulas or Bogus product information.',
     visual: 'Illustrative shades only, not actual colours of a piece.',
   },
 } as const
@@ -29,12 +25,7 @@ export default function GuideComparison({ locale }: { locale: Locale }) {
   return (
     <div className={styles.shadeGuide}>
       <ShadePicker label={text.group} />
-      <div className={styles.shadeNote}>
-        <p>
-          <strong>{text.warning}</strong>
-        </p>
-        <p>{text.visual}</p>
-      </div>
+      <p className={styles.shadeNote}>{text.visual}</p>
       <div className={styles.comparison}>
         {grades.map(({ karat, fineness }) => {
           const gold = `${fineness / 10}%`
@@ -71,27 +62,6 @@ export default function GuideComparison({ locale }: { locale: Locale }) {
                   <p>
                     {text.other} <strong>{other}</strong>
                   </p>
-                </div>
-                <div className={styles.formulas}>
-                  {shades.map((shade) => {
-                    const alloy = alloyFixture[shade][fineness]
-                    return (
-                      <div key={shade} className={styles.formula} data-shade={shade}>
-                        <p>
-                          <strong>{text.warning}</strong>
-                        </p>
-                        <p>
-                          {text.weight} ·{' '}
-                          {(Object.entries(alloy) as [Metal, number][])
-                            .map(
-                              ([metal, amount]) =>
-                                `${metalNames[locale][metal]} (${metal}) ${amount}%`,
-                            )
-                            .join(' / ')}
-                        </p>
-                      </div>
-                    )
-                  })}
                 </div>
               </div>
             </section>

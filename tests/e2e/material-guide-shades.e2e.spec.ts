@@ -58,38 +58,40 @@ test('native shade controls work without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   await page.goto('http://localhost:3000/en/material-guide')
+  const face = page
+    .getByRole('region', { name: '18K' })
+    .locator('[aria-hidden="true"]')
+    .first()
+    .locator(':scope > div')
+    .first()
+  const initialColor = await face.evaluate((element) => getComputedStyle(element).backgroundColor)
   await page.getByRole('radio', { name: 'Rose Gold' }).check()
-  await expect(
-    page
-      .getByRole('region', { name: '18K' })
-      .getByText(/Gold \(Au\) 75% \/ Copper \(Cu\) 18% \/ Silver \(Ag\) 5% \/ Zinc \(Zn\) 2%/),
-  ).toBeVisible()
+  const roseColor = await face.evaluate((element) => getComputedStyle(element).backgroundColor)
+  expect(roseColor).not.toBe(initialColor)
+  await expect(page.getByRole('region', { name: '18K' }).getByText('Gold')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Birmingham Assay Office' })).toBeVisible()
   await context.close()
 })
 
 for (const locale of ['th', 'en']) {
-  test(`shows fictional alloy labels in ${locale}`, async ({ page }) => {
+  test(`shows only purity information in ${locale}`, async ({ page }) => {
     await page.goto(`http://localhost:3000/${locale}/material-guide`)
-    const warning =
-      locale === 'th'
-        ? 'ข้อมูลสมมติเพื่อทดสอบเท่านั้น ไม่ใช่สูตรจริงหรือข้อมูลสินค้า Bogus'
-        : 'Fictional test data only. Not real formulas or Bogus product information.'
-    await expect(page.getByText(warning).filter({ visible: true })).toHaveCount(4)
+    const article = page.getByRole('article')
     for (const shade of ['Champagne Gold', 'Vanilla Gold', 'White Gold', 'Rose Gold']) {
       await page.getByRole('radio', { name: shade }).check()
-      for (const [grade, gold] of [
-        ['9K', '37.5%'],
-        ['14K', '58.5%'],
-        ['18K', '75%'],
+      for (const [grade, gold, other] of [
+        ['9K', '37.5%', '62.5%'],
+        ['14K', '58.5%', '41.5%'],
+        ['18K', '75%', '25%'],
       ]) {
         const region = page.getByRole('region', { name: grade })
-        await expect(region.getByText(warning).filter({ visible: true })).toBeVisible()
-        await expect(
-          region
-            .getByText(locale === 'th' ? `ทองคำ (Au) ${gold}` : `Gold (Au) ${gold}`)
-            .filter({ visible: true }),
-        ).toBeVisible()
+        await expect(region.getByText(gold)).toBeVisible()
+        await expect(region.getByText(other)).toBeVisible()
       }
     }
+    await expect(article.getByText(/\((Au|Ag|Cu|Pd|Zn|Ni)\)/)).toHaveCount(0)
+    await expect(article.getByText(/fictional test data|ข้อมูลสมมติเพื่อทดสอบ/i)).toHaveCount(0)
+    await expect(article.getByRole('link')).toHaveCount(1)
+    await expect(article.getByRole('link', { name: 'Birmingham Assay Office' })).toBeVisible()
   })
 }

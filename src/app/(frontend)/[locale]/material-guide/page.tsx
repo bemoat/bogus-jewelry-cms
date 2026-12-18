@@ -9,24 +9,20 @@ type PageProps = { params: Promise<{ locale: string }> }
 
 const copy = {
   th: {
+    source: 'ที่มา',
     title: 'ทอง 9K, 14K และ 18K',
     question: 'ต่างกันอย่างไร',
     lead: 'ตัวเลขหน้า K บอกสัดส่วนทองคำในโลหะผสม',
     detail: 'ยิ่งตัวเลขสูง ยิ่งมีทองคำมาก',
-    mark: 'ตราความบริสุทธิ์',
-    gold: 'ทองคำ',
-    other: 'โลหะอื่น',
     note: 'ตัวเลขแสดงสัดส่วนโดยน้ำหนักตามค่าความบริสุทธิ์อ้างอิง',
     illustration: 'ภาพนี้ไม่แสดงสีจริงหรือการเรียงชั้นของโลหะในชิ้นงาน',
   },
   en: {
+    source: 'Source',
     title: 'How do 9K, 14K and 18K gold',
     question: 'differ?',
     lead: 'The number before K indicates the proportion of gold in the alloy.',
     detail: 'The higher the number, the more gold it contains.',
-    mark: 'Fineness mark',
-    gold: 'Gold',
-    other: 'Other metals',
     note: 'Percentages are by weight, based on the reference fineness marks.',
     illustration:
       'The colours and divisions show proportions, not the actual colour or layers of metal in the piece.',
@@ -75,6 +71,15 @@ export default async function MaterialGuide({ params }: PageProps) {
       <div className={styles.notes}>
         <p>
           {text.note} <span>{text.illustration}</span>
+        </p>
+        <p>
+          {text.source}{' '}
+          <a
+            lang="en"
+            href="https://www.theassayoffice.co.uk/our-services/hallmarking/gold-assay-and-hallmarking/"
+          >
+            Birmingham Assay Office
+          </a>
         </p>
       </div>
     </article>

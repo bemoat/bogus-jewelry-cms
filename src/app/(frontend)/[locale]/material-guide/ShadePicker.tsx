@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { shades } from './gold-alloy.fixture'
+import { shades } from './guide-data'
 import styles from './guide.module.css'
 
 const names = {
