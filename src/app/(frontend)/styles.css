@@ -62,7 +62,7 @@ html:has(> .storefront),
   box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
 }
 
-.storefront-header[data-projects-route="true"]:not([data-gallery-route="true"]):not([data-menu-open="true"]) {
+.storefront-header[data-solid-header="true"]:not([data-menu-open="true"]) {
   color: var(--storefront-ink);
   background: #fff;
   border-color: rgb(226 232 240 / 50%);
@@ -485,6 +485,19 @@ body.storefront:has(.storefront-contact) .storefront-footer {
   font-size: 1rem;
   letter-spacing: 0.06em;
   text-decoration: none;
+}
+
+@media (max-width: 32rem) {
+  .storefront-contact-bottom-nav {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+    text-align: center;
+  }
+
+  .storefront-contact-bottom-nav a {
+    padding-inline: 0.5rem;
+    letter-spacing: 0.02em;
+  }
 }
 
 .storefront-contact-bottom-nav a + a {

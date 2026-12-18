@@ -12,6 +12,8 @@ import { HeroVideo } from '@/app/(frontend)/[locale]/HeroVideo'
 import { ArrowLeft } from 'lucide-react'
 import GalleryGridClient from './GalleryGridClient'
 
+export const dynamic = 'force-dynamic'
+
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`
 

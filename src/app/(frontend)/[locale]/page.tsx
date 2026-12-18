@@ -15,6 +15,8 @@ import { isLocale } from '../locale'
 import MasonryGallery from '@/components/features/MasonryGallery'
 import { HeroVideo } from './HeroVideo'
 
+export const dynamic = 'force-dynamic'
+
 type HomeProps = { params: Promise<{ locale: string }> }
 
 type FeaturedProject = {

@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
     }
   }
-  for (const path of ['', '/projects', '/contact']) add(path, ['en', 'th'])
+  for (const path of ['', '/projects', '/material-guide', '/contact']) add(path, ['en', 'th'])
 
   const { getPayload } = await import('payload')
   const { default: payloadConfig } = await import('@/payload.config')

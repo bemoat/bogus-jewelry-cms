@@ -12,6 +12,8 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
   const routePath = pathname?.replace(/^\/(?:th|en)(?=\/|$)/, '') || ''
   const isProjectsRoute = routePath === '/projects' || routePath.startsWith('/projects/')
   const isGalleryRoute = routePath.startsWith('/projects/') && routePath.endsWith('/gallery')
+  const isGuide = routePath === '/material-guide'
+  const solidHeader = isGuide || (isProjectsRoute && !isGalleryRoute)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -33,12 +35,18 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
     if (menuOpen) homeLink.current?.focus()
   }, [menuOpen])
 
+  function closeMenu() {
+    if (menuOpen) menuButton.current?.focus()
+    setMenuOpen(false)
+  }
+
   if (routePath === '/contact') return null
 
   return (
     <header
       className="storefront-header"
-      data-scrolled={scrolled || (isProjectsRoute && !isGalleryRoute)}
+      data-scrolled={scrolled || solidHeader}
+      data-solid-header={solidHeader}
       data-projects-route={isProjectsRoute}
       data-gallery-route={isGalleryRoute}
       data-menu-open={menuOpen}
@@ -72,30 +80,29 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
             ref={homeLink}
             href={`/${locale}`}
             aria-current={routePath === '' ? 'page' : undefined}
-            onClick={() => {
-              if (menuOpen) menuButton.current?.focus()
-              setMenuOpen(false)
-            }}
+            onClick={closeMenu}
           >
             {copy.home}
           </Link>
           <Link
             href={`/${locale}/projects`}
             aria-current={isProjectsRoute ? 'page' : undefined}
-            onClick={() => {
-              if (menuOpen) menuButton.current?.focus()
-              setMenuOpen(false)
-            }}
+            onClick={closeMenu}
           >
             {copy.projects}
           </Link>
           <Link
+            href={`/${locale}/material-guide`}
+            lang="en"
+            aria-current={isGuide ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            {copy.materialGuide}
+          </Link>
+          <Link
             href={`/${locale}/contact`}
             aria-current={routePath === '/contact' ? 'page' : undefined}
-            onClick={() => {
-              if (menuOpen) menuButton.current?.focus()
-              setMenuOpen(false)
-            }}
+            onClick={closeMenu}
           >
             {copy.contactLink}
           </Link>
