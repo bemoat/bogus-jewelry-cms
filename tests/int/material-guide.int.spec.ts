@@ -11,8 +11,8 @@ afterEach(() => {
 
 describe('Material Guide', () => {
   it.each([
-    ['th', 'ทอง 9K, 14K และ 18K ต่างกันอย่างไร', 'ทองคำ', 'โลหะอื่น', 'โดยน้ำหนัก'],
-    ['en', 'How do 9K, 14K and 18K gold differ?', 'Gold', 'Other metals', 'by weight'],
+    ['th', 'ทอง 9K, 14K และ 18K ต่างกันอย่างไร', 'ทองคำ', 'อัลลอย', 'โดยน้ำหนัก'],
+    ['en', 'How do 9K, 14K and 18K gold differ?', 'Gold', 'Alloy', 'by weight'],
   ])(
     'shows both components and the reference marks in %s',
     async (locale, title, gold, other, unit) => {
@@ -28,8 +28,12 @@ describe('Material Guide', () => {
         expect(sample.getByText(gold).textContent).toContain(`${gold} ${left}`)
         expect(sample.getByText(other).textContent).toContain(`${other} ${right}`)
       }
-      expect(screen.getAllByText(new RegExp(unit)).length).toBeGreaterThan(0)
-      expect(screen.queryByRole('link', { name: 'Birmingham Assay Office' })).toBeNull()
+      expect(screen.getByText(new RegExp(unit))).toBeTruthy()
+      expect(
+        screen.getByRole('link', { name: 'Birmingham Assay Office' }).getAttribute('href'),
+      ).toBe(
+        'https://www.theassayoffice.co.uk/our-services/hallmarking/gold-assay-and-hallmarking/',
+      )
     },
   )
 

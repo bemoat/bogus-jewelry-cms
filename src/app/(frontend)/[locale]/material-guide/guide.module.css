@@ -538,34 +538,6 @@
   --edge: var(--gold-edge);
   --base: var(--gold-base);
 }
-.formulas {
-  display: grid;
-  border-top: 1px solid var(--rule);
-  padding-top: 0.75rem;
-  color: var(--storefront-slate);
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
-.formula {
-  grid-area: 1 / 1;
-  visibility: hidden;
-}
-.formula p + p {
-  margin-top: 0.25rem;
-}
-.formula a {
-  color: var(--storefront-bronze);
-  text-underline-offset: 0.2em;
-}
-.shadeGuide:has(input[value='champagne']:checked) .formula[data-shade='champagne'],
-.shadeGuide:has(input[value='vanilla']:checked) .formula[data-shade='vanilla'],
-.shadeGuide:has(input[value='white']:checked) .formula[data-shade='white'],
-.shadeGuide:has(input[value='rose']:checked) .formula[data-shade='rose'] {
-  visibility: visible;
-}
-.composition:has(.formulas) {
-  gap: 0.875rem;
-}
 @media (max-width: 35rem) {
   .shadeOptions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -579,27 +551,10 @@
   .shadeOption span {
     font-size: 0.875rem;
   }
-  .formulas {
-    font-size: 0.875rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .shadeGuide * {
     animation: none !important;
     transition: none !important;
   }
-}
-
-.shadeNote strong,
-.formula strong {
-  color: var(--storefront-ink);
-  font-weight: 700;
-}
-.shadeNote strong {
-  display: inline-block;
-  border: 1px solid var(--storefront-bronze);
-  border-radius: 3px;
-  padding: 0.25rem 0.625rem;
-  background: #e8dfd1;
-  margin-bottom: 0.375rem;
 }
