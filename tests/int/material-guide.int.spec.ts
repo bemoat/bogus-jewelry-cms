@@ -28,12 +28,8 @@ describe('Material Guide', () => {
         expect(sample.getByText(gold).textContent).toContain(`${gold} ${left}`)
         expect(sample.getByText(other).textContent).toContain(`${other} ${right}`)
       }
-      expect(screen.getByText(new RegExp(unit))).toBeTruthy()
-      expect(
-        screen.getByRole('link', { name: 'Birmingham Assay Office' }).getAttribute('href'),
-      ).toBe(
-        'https://www.theassayoffice.co.uk/our-services/hallmarking/gold-assay-and-hallmarking/',
-      )
+      expect(screen.getAllByText(new RegExp(unit)).length).toBeGreaterThan(0)
+      expect(screen.queryByRole('link', { name: 'Birmingham Assay Office' })).toBeNull()
     },
   )
 

@@ -451,3 +451,155 @@
     font-size: 0.8125rem;
   }
 }
+
+.shadePicker {
+  border: 0;
+  padding: 0;
+  margin: 0 auto;
+  max-width: 42rem;
+  min-width: 0;
+}
+.shadePicker legend {
+  font-size: 0.9375rem;
+  color: var(--storefront-slate);
+  margin: 0 auto 0.625rem;
+}
+.shadeOptions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.shadeOption {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+  text-align: center;
+}
+.shadeOption + .shadeOption {
+  border-left: 1px solid var(--rule);
+}
+.shadeOption input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.shadeOption span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--storefront-slate);
+}
+.shadeOption input:checked + span {
+  background: #e8dfd1;
+  color: var(--storefront-ink);
+  box-shadow: inset 0 -2px var(--storefront-bronze);
+  font-weight: 600;
+}
+.shadeOption input:focus-visible + span {
+  outline: 2px solid var(--storefront-bronze);
+  outline-offset: 2px;
+}
+.shadeNote {
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--storefront-slate);
+  margin: 0.75rem auto 1.5rem !important;
+}
+.shadeGuide {
+  --gold-face: #d8b980;
+  --gold-edge: #987843;
+  --gold-base: #74582b;
+}
+.shadeGuide:has(input[value='vanilla']:checked) {
+  --gold-face: #e2cfa6;
+  --gold-edge: #a28c63;
+  --gold-base: #796643;
+}
+.shadeGuide:has(input[value='white']:checked) {
+  --gold-face: #d7d5cf;
+  --gold-edge: #96938c;
+  --gold-base: #716e68;
+}
+.shadeGuide:has(input[value='rose']:checked) {
+  --gold-face: #d6a087;
+  --gold-edge: #a16b53;
+  --gold-base: #79513e;
+}
+.shadeGuide .gold {
+  --metal: var(--gold-face);
+  --edge: var(--gold-edge);
+  --base: var(--gold-base);
+}
+.formulas {
+  display: grid;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.75rem;
+  color: var(--storefront-slate);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.formula {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.formula p + p {
+  margin-top: 0.25rem;
+}
+.formula a {
+  color: var(--storefront-bronze);
+  text-underline-offset: 0.2em;
+}
+.shadeGuide:has(input[value='champagne']:checked) .formula[data-shade='champagne'],
+.shadeGuide:has(input[value='vanilla']:checked) .formula[data-shade='vanilla'],
+.shadeGuide:has(input[value='white']:checked) .formula[data-shade='white'],
+.shadeGuide:has(input[value='rose']:checked) .formula[data-shade='rose'] {
+  visibility: visible;
+}
+.composition:has(.formulas) {
+  gap: 0.875rem;
+}
+@media (max-width: 35rem) {
+  .shadeOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shadeOption:nth-child(3) {
+    border-left: 0;
+  }
+  .shadeOption:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+  .shadeOption span {
+    font-size: 0.875rem;
+  }
+  .formulas {
+    font-size: 0.875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shadeGuide * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.shadeNote strong,
+.formula strong {
+  color: var(--storefront-ink);
+  font-weight: 700;
+}
+.shadeNote strong {
+  display: inline-block;
+  border: 1px solid var(--storefront-bronze);
+  border-radius: 3px;
+  padding: 0.25rem 0.625rem;
+  background: #e8dfd1;
+  margin-bottom: 0.375rem;
+}
