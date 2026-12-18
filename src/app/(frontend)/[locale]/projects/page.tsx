@@ -8,6 +8,8 @@ import { createRouteMetadata, getSeoConfig, storefrontLanguages } from '@/lib/se
 import { isLocale, storefrontCopy } from '../../locale'
 import MasonryGallery from '@/components/features/MasonryGallery'
 
+export const dynamic = 'force-dynamic'
+
 type PageProps = { params: Promise<{ locale: string }> }
 
 type ProjectCardData = {

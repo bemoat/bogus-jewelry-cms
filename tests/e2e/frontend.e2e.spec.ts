@@ -4,7 +4,7 @@ const origin = 'http://localhost:3000'
 
 test('serves the branded homepage and switches between storefront languages', async ({ page, request }) => {
   const redirect = await request.get(`${origin}/?source=test`, { maxRedirects: 0 })
-  expect(redirect.status()).toBe(307)
+  expect(redirect.status()).toBe(308)
   expect(redirect.headers().location).toBe('/en?source=test')
 
   await page.goto(origin)
@@ -110,12 +110,16 @@ test('uses the hamburger menu on desktop and keeps it open when the viewport cha
   await menu.click()
   await expect(home).toBeVisible()
   const works = page.getByRole('link', { name: 'Our Works', exact: true })
+  const guide = page.getByRole('link', { name: 'Material Guide', exact: true })
+  await expect(guide).toHaveAttribute('href', '/en/material-guide')
+  const contactBox = await page.getByRole('link', { name: 'Contact Us' }).boundingBox()
   const homeBox = await home.boundingBox()
   const worksBox = await works.boundingBox()
   expect(homeBox).not.toBeNull()
   expect(worksBox).not.toBeNull()
   expect(worksBox!.y - (homeBox!.y + homeBox!.height)).toBeLessThan(40)
-  expect(Math.abs((homeBox!.y + worksBox!.y + worksBox!.height) / 2 - 450)).toBeLessThan(20)
+  expect(contactBox).not.toBeNull()
+  expect(Math.abs((homeBox!.y + contactBox!.y + contactBox!.height) / 2 - 450)).toBeLessThan(20)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(home).toBeVisible()
   await page.setViewportSize({ width: 1280, height: 900 })

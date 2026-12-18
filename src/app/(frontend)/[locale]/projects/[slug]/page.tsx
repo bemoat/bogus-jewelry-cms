@@ -16,6 +16,8 @@ import { createRouteMetadata, getSeoConfig, publicMediaUrl, projectStructuredDat
 import type { Project } from '@/payload-types'
 import { CustomerQuote } from './CustomerQuote'
 
+export const dynamic = 'force-dynamic'
+
 const LINE_CONTACT_URL = 'https://lin.ee/qiRJtnY'
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`
 

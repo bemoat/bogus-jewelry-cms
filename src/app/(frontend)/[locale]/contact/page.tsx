@@ -7,6 +7,8 @@ import { ArrowUpRight } from 'lucide-react'
 
 import { isLocale, locales, storefrontCopy } from '../../locale'
 
+export const dynamic = 'force-dynamic'
+
 const contactItalicFont = localFont({
   src: '../../fonts/CormorantGaramond-Italic-VariableFont_wght.ttf',
   weight: '300 700',
@@ -145,6 +147,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <nav className="storefront-contact-bottom-nav" aria-label={copy.contactNavigation}>
         <Link href={`/${locale}`}>{copy.contactHome}</Link>
         <Link href={`/${locale}/projects`}>{copy.contactProjects}</Link>
+        <Link href={`/${locale}/material-guide`} lang="en">{copy.materialGuide}</Link>
       </nav>
     </section>
   )

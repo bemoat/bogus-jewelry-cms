@@ -9,8 +9,6 @@ import { StorefrontNavbar } from '../navbar'
 import { HomepageLoadingExperience } from './HomepageLoadingExperience'
 import '../styles.css'
 
-export const dynamic = 'force-dynamic'
-
 const headingFont = localFont({
   src: '../fonts/CormorantGaramond-VariableFont_wght.ttf',
   weight: '300 700',
