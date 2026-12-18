@@ -25,17 +25,13 @@ describe('Material Guide', () => {
       ]) {
         const sample = within(screen.getByRole('region', { name: grade }))
         expect(sample.getByText(/ตราความบริสุทธิ์|Fineness mark/).textContent).toContain(mark)
-        for (const label of sample.getAllByText(gold))
-          expect(label.textContent).toContain(`${gold} ${left}`)
-        for (const label of sample.getAllByText(other))
-          expect(label.textContent).toContain(`${other} ${right}`)
+        expect(sample.getByText(left)).toBeTruthy()
+        expect(sample.getByText(right)).toBeTruthy()
+        expect(sample.getByText(left).parentElement?.textContent).toBe(`${gold} ${left}`)
+        expect(sample.getByText(right).parentElement?.textContent).toBe(`${other} ${right}`)
       }
       expect(screen.getAllByText(new RegExp(unit)).length).toBeGreaterThan(0)
-      expect(
-        screen.getByRole('link', { name: 'Birmingham Assay Office' }).getAttribute('href'),
-      ).toBe(
-        'https://www.theassayoffice.co.uk/our-services/hallmarking/gold-assay-and-hallmarking/',
-      )
+      expect(screen.queryByRole('link', { name: 'Birmingham Assay Office' })).toBeNull()
     },
   )
 
