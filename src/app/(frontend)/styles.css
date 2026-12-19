@@ -950,3 +950,8 @@ body.storefront:has(.storefront-loader[data-homepage="true"][data-active="true"]
     width: auto;
   }
 }
+
+.storefront-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
