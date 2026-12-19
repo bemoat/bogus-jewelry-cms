@@ -111,7 +111,9 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
           <div className="grid grid-cols-2 gap-6">
             {tail.map((project) => (
               <div key={project.id} className={tail.length === 1 ? 'col-span-2' : ''}>
-                <ProjectCard locale={locale} project={project} closer={homeFeatured}
+                <ProjectCard locale={locale} project={project}
+                  staggeredIndex={homeFeatured ? 0 : undefined}
+                  frameHeight={homeFeatured ? (tail.length === 1 ? 0.4 : 0.8) : undefined}
                   photoFirst={!homeFeatured} fullSpan={tail.length === 1} />
               </div>
             ))}
@@ -141,7 +143,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
         </div>
         {items.length % 2 === 1 && (
           <ProjectCard locale={locale} project={items[items.length - 1]}
-            closer={homeFeatured} photoFirst={!homeFeatured} fullSpan />
+            photoFirst fullSpan />
         )}
       </div>
     )
