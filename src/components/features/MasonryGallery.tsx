@@ -67,6 +67,17 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
     scrollContainerRef.current?.scrollTo({ left: 0 })
   }, [filterCategory])
 
+  useEffect(() => {
+    if (!staggered || homeFeatured) return
+    const mobile = window.matchMedia('(max-width: 767px)')
+    const resetMobileFilter = () => {
+      if (mobile.matches) setFilterCategory(null)
+    }
+    resetMobileFilter()
+    mobile.addEventListener('change', resetMobileFilter)
+    return () => mobile.removeEventListener('change', resetMobileFilter)
+  }, [staggered, homeFeatured])
+
   const renderStaggered = (items: Project[], pageIndex: number) => {
     const completeCount = items.length - (items.length % 3)
     const tail = items.slice(completeCount)
@@ -162,7 +173,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
           <h2 className={`text-3xl md:text-4xl font-serif text-slate-800 ${staggered && !homeFeatured ? 'mb-0' : 'mb-4'} ${homeFeatured ? 'italic' : ''}`}>{title ?? copy.title}</h2>
           {galleryDescription && <p className={`text-slate-500 font-light ${staggered && !homeFeatured ? 'm-0' : 'mb-8'}`}>{galleryDescription}</p>}
           {categories.length > 0 && (
-            <div className={`flex flex-wrap justify-center gap-4 ${staggered && !homeFeatured ? '' : 'mt-8'}`} aria-label={copy.allCategories}>
+            <div className={`${staggered && !homeFeatured ? 'hidden md:flex' : 'flex mt-8'} flex-wrap justify-center gap-4`} aria-label={copy.allCategories}>
               <button
                 type="button"
                 aria-pressed={filterCategory === null}
