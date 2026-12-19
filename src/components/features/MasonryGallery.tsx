@@ -111,7 +111,9 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
           <div className="grid grid-cols-2 gap-6">
             {tail.map((project) => (
               <div key={project.id} className={tail.length === 1 ? 'col-span-2' : ''}>
-                <ProjectCard locale={locale} project={project} closer={homeFeatured}
+                <ProjectCard locale={locale} project={project}
+                  staggeredIndex={homeFeatured ? 0 : undefined}
+                  frameHeight={homeFeatured ? (tail.length === 1 ? 0.4 : 0.8) : undefined}
                   photoFirst={!homeFeatured} fullSpan={tail.length === 1} />
               </div>
             ))}
@@ -141,7 +143,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
         </div>
         {items.length % 2 === 1 && (
           <ProjectCard locale={locale} project={items[items.length - 1]}
-            closer={homeFeatured} photoFirst={!homeFeatured} fullSpan />
+            photoFirst fullSpan />
         )}
       </div>
     )
@@ -160,7 +162,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
   }
 
   return (
-    <section className={homeFeatured ? 'py-10 overflow-hidden' : staggered ? 'overflow-hidden pt-[120px] pb-20 lg:pt-[140px]' : 'py-20 overflow-hidden'}>
+    <section className={homeFeatured ? 'pt-10 pb-0 overflow-hidden' : staggered ? 'overflow-hidden pt-[120px] pb-20 lg:pt-[140px]' : 'py-20 overflow-hidden'}>
       <div className={homeFeatured || staggered
         ? 'w-full px-4 md:px-6 lg:px-8 2xl:px-10 min-[2400px]:px-12'
         : 'container mx-auto px-4'}>
@@ -170,7 +172,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
           viewport={{ once: true }}
           className={staggered && !homeFeatured ? 'text-center mb-7 lg:mb-[52px] flex flex-col items-center gap-6 lg:gap-10' : 'text-center mb-10'}
         >
-          <h2 className={`text-3xl md:text-4xl font-serif text-slate-800 ${staggered && !homeFeatured ? 'mb-0' : 'mb-4'} ${homeFeatured ? 'italic' : ''}`}>{title ?? copy.title}</h2>
+          <h2 className={`text-3xl md:text-4xl font-serif text-slate-800 ${staggered && !homeFeatured ? 'mb-0' : 'mb-4'} ${homeFeatured || staggered ? 'italic' : ''}`}>{title ?? copy.title}</h2>
           {galleryDescription && <p className={`text-slate-500 font-light ${staggered && !homeFeatured ? 'm-0' : 'mb-8'}`}>{galleryDescription}</p>}
           {categories.length > 0 && (
             <div className={`${staggered && !homeFeatured ? 'hidden md:flex' : 'flex mt-8'} flex-wrap justify-center gap-4`} aria-label={copy.allCategories}>
