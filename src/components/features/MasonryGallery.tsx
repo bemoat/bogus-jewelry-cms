@@ -159,7 +159,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
           viewport={{ once: true }}
           className={staggered && !homeFeatured ? 'text-center mb-7 lg:mb-[52px] flex flex-col items-center gap-6 lg:gap-10' : 'text-center mb-10'}
         >
-          <h2 className={`text-3xl md:text-4xl font-serif text-slate-800 ${staggered && !homeFeatured ? 'mb-0' : 'mb-4'}`}>{title ?? copy.title}</h2>
+          <h2 className={`text-3xl md:text-4xl font-serif text-slate-800 ${staggered && !homeFeatured ? 'mb-0' : 'mb-4'} ${homeFeatured ? 'italic' : ''}`}>{title ?? copy.title}</h2>
           {galleryDescription && <p className={`text-slate-500 font-light ${staggered && !homeFeatured ? 'm-0' : 'mb-8'}`}>{galleryDescription}</p>}
           {categories.length > 0 && (
             <div className={`flex flex-wrap justify-center gap-4 ${staggered && !homeFeatured ? '' : 'mt-8'}`} aria-label={copy.allCategories}>
