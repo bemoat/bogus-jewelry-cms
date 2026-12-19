@@ -97,7 +97,18 @@ export default async function ProjectsPage({ params }: PageProps) {
     }),
   ])
 
-  const projects: ProjectCardData[] = projectsResult.docs.map((project: Project) => ({
+  const allProjects: Project[] = [...projectsResult.docs]
+  let nextPage = projectsResult.nextPage
+  while (nextPage) {
+    const result = await payload.find({
+      collection: 'projects', limit: 100, page: nextPage, depth: 2,
+      sort: ['sortOrder', '-createdAt'], locale, overrideAccess: true,
+    })
+    allProjects.push(...result.docs)
+    nextPage = result.nextPage
+  }
+
+  const projects: ProjectCardData[] = allProjects.map((project: Project) => ({
     id: project.id,
     title: project.title,
     description: project.description || '',
@@ -120,7 +131,7 @@ export default async function ProjectsPage({ params }: PageProps) {
   return (
     <div className="storefront-projects min-h-screen bg-[#FDFBF7] selection:bg-yellow-100 pb-20">
       <h1 className="storefront-visually-hidden">{storefrontCopy[locale].projects}</h1>
-      <MasonryGallery locale={locale} projects={projects} categories={categories} tags={tags} prioritizeFirst />
+      <MasonryGallery staggered locale={locale} projects={projects} categories={categories} tags={tags} prioritizeFirst />
     </div>
   )
 }
