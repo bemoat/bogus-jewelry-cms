@@ -149,7 +149,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
                           <div key={column} className="min-w-0">
                             {pageProjects.map((project, index) =>
                               index % 3 === column ? (
-                                <ProjectCard key={project.id} locale={locale} project={project} priority={prioritizeFirst && pageIndex === 0 && index === 0} />
+                                <ProjectCard key={project.id} locale={locale} project={project} homeFeaturedIndex={index} priority={prioritizeFirst && pageIndex === 0 && index === 0} />
                               ) : null,
                             )}
                           </div>

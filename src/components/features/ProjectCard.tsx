@@ -8,6 +8,7 @@ import type { Locale } from '@/app/(frontend)/locale'
 interface ProjectCardProps {
   locale: Locale
   priority?: boolean
+  homeFeaturedIndex?: number
   project: {
     id: number | string
     title: string
@@ -20,19 +21,25 @@ interface ProjectCardProps {
   }
 }
 
-const ProjectCard = ({ locale, project, priority = false }: ProjectCardProps) => (
+const featuredFrames = [
+  'lg:aspect-[4/5]',
+  'lg:aspect-square',
+  'lg:aspect-[3/4]',
+] as const
+
+const ProjectCard = ({ locale, project, priority = false, homeFeaturedIndex }: ProjectCardProps) => (
   <Link href={`/${locale}/projects/${project.id}`} aria-label={locale === 'th' ? `${project.title} — ดูรายละเอียดผลงาน` : `${project.title} — view project`} className="block w-full mb-6 break-inside-avoid">
     <article
       className="group relative w-full rounded-xl overflow-hidden transition-transform duration-300 hover:-translate-y-1"
     >
-      <div className="relative w-full bg-[#eee5d5]">
+      <div className={`relative w-full bg-[#eee5d5] ${homeFeaturedIndex === undefined ? '' : `lg:overflow-hidden ${featuredFrames[homeFeaturedIndex % featuredFrames.length]}`}`}>
         {project.coverImage ? (
           <Image
             src={project.coverImage}
             alt={project.coverAlt || project.title}
             width={project.coverWidth && project.coverHeight ? project.coverWidth : 500}
             height={project.coverWidth && project.coverHeight ? project.coverHeight : 600}
-            className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
+            className={`w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110 ${homeFeaturedIndex === undefined ? '' : 'lg:h-full object-center'}`}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
@@ -40,7 +47,7 @@ const ProjectCard = ({ locale, project, priority = false }: ProjectCardProps) =>
           />
         ) : (
           <div
-            className="flex aspect-[5/6] w-full items-center justify-center bg-stone-200"
+            className={`flex aspect-[5/6] w-full items-center justify-center bg-stone-200 ${homeFeaturedIndex === undefined ? '' : 'lg:aspect-auto lg:h-full'}`}
             role="img"
             aria-label={`Image unavailable for ${project.title}`}
           />
