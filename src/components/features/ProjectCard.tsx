@@ -35,7 +35,7 @@ const staggeredFrames = [
 const compactFrames = ['aspect-[4/5]', 'aspect-square', 'aspect-[3/4]'] as const
 
 const ProjectCard = ({ locale, project, priority = false, staggeredIndex, compactIndex, closer = false, frameHeight, photoFirst = false, fullSpan = false }: ProjectCardProps) => (
-  <Link href={`/${locale}/projects/${project.id}`} aria-label={locale === 'th' ? `${project.title} — ดูรายละเอียดผลงาน` : `${project.title} — view project`} className={`block w-full break-inside-avoid focus-visible:outline-2 focus-visible:outline-offset-2 ${closer || photoFirst ? 'no-underline mb-3' : compactIndex === undefined ? 'mb-6' : 'mb-3 no-underline'}`}>
+  <Link href={`/${locale}/projects/${project.id}`} aria-label={locale === 'th' ? `${project.title} — ดูรายละเอียดผลงาน` : `${project.title} — view project`} className={`group/link block w-full break-inside-avoid focus-visible:outline-2 focus-visible:outline-offset-2 ${closer || photoFirst ? 'no-underline mb-3' : compactIndex === undefined ? 'mb-6' : 'mb-3 no-underline'}`}>
     <article
       className={`group relative w-full rounded-xl overflow-hidden transition-transform duration-300 hover:-translate-y-1 ${closer ? 'flex items-center gap-3 bg-stone-100 max-lg:block max-lg:bg-transparent' : ''}`}
     >
@@ -59,8 +59,8 @@ const ProjectCard = ({ locale, project, priority = false, staggeredIndex, compac
             aria-label={`Image unavailable for ${project.title}`}
           />
         )}
-        {compactIndex === undefined && !closer && !photoFirst && <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-6">
-          <div className="transform translate-y-0 lg:translate-y-4 lg:group-hover:translate-y-0 transition-transform duration-300 delay-75">
+        {compactIndex === undefined && !closer && !photoFirst && <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-6 ${staggeredIndex !== undefined ? 'lg:group-focus-visible/link:opacity-100' : ''}`}>
+          <div className={`transform translate-y-0 lg:translate-y-4 lg:group-hover:translate-y-0 transition-transform duration-300 delay-75 ${staggeredIndex !== undefined ? 'lg:group-focus-visible/link:translate-y-0' : ''}`}>
             <span className="text-yellow-400 text-xs font-bold tracking-widest uppercase mb-2 block">
               {project.category}
             </span>
