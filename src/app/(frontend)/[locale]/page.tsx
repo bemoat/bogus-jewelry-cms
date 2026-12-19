@@ -152,6 +152,7 @@ export default async function HomePage({ params }: HomeProps) {
       {featuredProjects.length > 0 && (
         <div className="storefront-projects bg-[#FDFBF7] selection:bg-yellow-100">
           <MasonryGallery
+            homeFeatured
             locale={locale}
             projects={featuredProjects}
             title="Our Bespoke"

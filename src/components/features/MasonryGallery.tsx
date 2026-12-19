@@ -22,6 +22,7 @@ interface Project {
 interface MasonryGalleryProps {
   locale: Locale
   prioritizeFirst?: boolean
+  homeFeatured?: boolean
   projects: Project[]
   title?: string
   description?: string | null
@@ -44,7 +45,7 @@ const listingCopy = {
   },
 } satisfies Record<Locale, Record<string, string>>
 
-const MasonryGallery = ({ locale, projects, title, description, categories = [], prioritizeFirst = false }: MasonryGalleryProps) => {
+const MasonryGallery = ({ locale, projects, title, description, categories = [], prioritizeFirst = false, homeFeatured = false }: MasonryGalleryProps) => {
   const [activePage, setActivePage] = useState(0)
   const [filterCategory, setFilterCategory] = useState<number | string | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -142,11 +143,25 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
               >
                 {pages.map((pageProjects, pageIndex) => (
                   <div key={pageIndex} className="min-w-full snap-center px-4">
-                    <div className="columns-3 gap-6 space-y-6">
-                      {pageProjects.map((project, index) => (
-                        <ProjectCard key={project.id} locale={locale} project={project} priority={prioritizeFirst && pageIndex === 0 && index === 0} />
-                      ))}
-                    </div>
+                    {homeFeatured ? (
+                      <div className="grid grid-cols-3 items-start gap-6">
+                        {[0, 1, 2].map((column) => (
+                          <div key={column} className="min-w-0">
+                            {pageProjects.map((project, index) =>
+                              index % 3 === column ? (
+                                <ProjectCard key={project.id} locale={locale} project={project} priority={prioritizeFirst && pageIndex === 0 && index === 0} />
+                              ) : null,
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="columns-3 gap-6 space-y-6">
+                        {pageProjects.map((project, index) => (
+                          <ProjectCard key={project.id} locale={locale} project={project} priority={prioritizeFirst && pageIndex === 0 && index === 0} />
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
