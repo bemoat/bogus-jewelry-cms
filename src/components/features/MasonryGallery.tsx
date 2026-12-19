@@ -149,7 +149,7 @@ const MasonryGallery = ({ locale, projects, title, description, categories = [],
   }
 
   return (
-    <section className={staggered && !homeFeatured ? 'overflow-hidden pt-[120px] pb-20 lg:pt-[140px]' : 'py-20 overflow-hidden'}>
+    <section className={homeFeatured ? 'py-10 overflow-hidden' : staggered ? 'overflow-hidden pt-[120px] pb-20 lg:pt-[140px]' : 'py-20 overflow-hidden'}>
       <div className={homeFeatured || staggered
         ? 'w-full px-4 md:px-6 lg:px-8 2xl:px-10 min-[2400px]:px-12'
         : 'container mx-auto px-4'}>
