@@ -99,6 +99,7 @@
 }
 
 .image {
+  border-radius: 12px;
   position: relative;
   aspect-ratio: 2.4;
   border: 1px solid var(--rule);
@@ -139,6 +140,7 @@
 }
 
 .sizing > div {
+  border-radius: 12px;
   padding: 0.6rem;
   border: 1px solid var(--rule);
   background: #f1ede6;

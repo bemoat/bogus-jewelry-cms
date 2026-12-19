@@ -955,16 +955,3 @@ body.storefront:has(.storefront-loader[data-homepage="true"][data-active="true"]
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
-
-@media (min-width: 64rem) {
-  .storefront-nav {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.75rem, 1.6vw, 1.75rem);
-    font-size: 0.95rem;
-  }
-
-  .storefront-menu-button {
-    display: none;
-  }
-}

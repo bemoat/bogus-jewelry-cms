@@ -36,7 +36,6 @@ export default function BespokeImage({
     observer.observe(element)
     return () => {
       observer.disconnect()
-      controls.set({ opacity: 1, y: 0 })
     }
   }, [controls])
 
