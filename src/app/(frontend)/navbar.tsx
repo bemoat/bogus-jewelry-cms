@@ -13,7 +13,8 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
   const isProjectsRoute = routePath === '/projects' || routePath.startsWith('/projects/')
   const isGalleryRoute = routePath.startsWith('/projects/') && routePath.endsWith('/gallery')
   const isGuide = routePath === '/material-guide'
-  const solidHeader = isGuide || (isProjectsRoute && !isGalleryRoute)
+  const isBespoke = routePath === '/how-to-custom-order'
+  const solidHeader = isGuide || isBespoke || (isProjectsRoute && !isGalleryRoute)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -90,6 +91,13 @@ export function StorefrontNavbar({ locale }: { locale: Locale }) {
             onClick={closeMenu}
           >
             {copy.projects}
+          </Link>
+          <Link
+            href={`/${locale}/how-to-custom-order`}
+            aria-current={isBespoke ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            {copy.bespoke}
           </Link>
           <Link
             href={`/${locale}/material-guide`}
