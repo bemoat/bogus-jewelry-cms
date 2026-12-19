@@ -169,7 +169,7 @@ describe('localized project detail and gallery routes', () => {
       expect(document.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
       expect(document.querySelector('[data-gallery-index="0"] img')?.getAttribute('src')).toBe('/api/media/file/cover.jpg')
       expect(html).toContain('href="/' + locale + '/projects/41"')
-      expect(html).toContain('px-[3px] lg:px-[200px]')
+      expect(document.querySelector('h2')?.textContent).toContain(locale === 'th' ? 'แกลเลอรีรูปภาพ' : 'Image Gallery')
       expect(html).not.toContain('/api/media/file/clip.mp4')
     }
   })

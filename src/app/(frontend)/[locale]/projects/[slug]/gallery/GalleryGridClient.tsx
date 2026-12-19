@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, useIsPresent } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import styles from './GalleryMasonry.module.css'
 
 export type GalleryImage = { url: string; width?: number | null; height?: number | null }
 
@@ -34,6 +35,36 @@ interface GalleryGridClientProps {
   title: string
   locale?: 'en' | 'th'
   hasCover?: boolean
+}
+
+type TilePosition = { column: number; width: number; row: number; height: number }
+
+function placeTiles(count: number, columns: 2 | 3): TilePosition[] {
+  const positions: TilePosition[] = []
+  let row = 1
+  while (count >= columns * 2) {
+    const heights = columns === 2 ? [10, 14] : [8, 12, 16]
+    for (let index = 0; index < columns * 2; index++) {
+      const column = index % columns
+      const firstHeight = heights[column]
+      positions.push({
+        column: 1 + column * (6 / columns), width: 6 / columns,
+        row: row + (index < columns ? 0 : firstHeight),
+        height: index < columns ? firstHeight : 24 - firstHeight,
+      })
+    }
+    count -= columns * 2
+    row += 24
+  }
+  while (count > 0) {
+    const inRow = Math.min(count, columns)
+    for (let column = 0; column < inRow; column++) {
+      positions.push({ column: 1 + column * (6 / inRow), width: 6 / inRow, row, height: 12 })
+    }
+    count -= inRow
+    row += 12
+  }
+  return positions
 }
 
 export default function GalleryGridClient({ images, title, locale = 'en', hasCover = false }: GalleryGridClientProps) {
@@ -99,34 +130,51 @@ export default function GalleryGridClient({ images, title, locale = 'en', hasCov
 
   if (images.length === 0) return null
 
+  const offset = hasCover ? 1 : 0
+  const small = placeTiles(images.length - offset, 2)
+  const large = placeTiles(images.length - offset, 3)
+
+  const renderTile = (originalIndex: number, tileStyle?: React.CSSProperties) => {
+    const image = images[originalIndex]
+    const cover = hasCover && originalIndex === 0
+    return (
+      <motion.button
+        type="button"
+        data-gallery-index={originalIndex}
+        aria-label={`${labels.open} ${originalIndex + 1}`}
+        key={`${image.url}-${originalIndex}`}
+        onClick={(event) => {
+          opener.current = event.currentTarget
+          setLightboxIndex(originalIndex)
+        }}
+        style={tileStyle}
+        className={`block w-full min-w-0 overflow-hidden p-0 border-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${cover ? 'mb-2' : styles.tile}`}
+      >
+        <img
+          src={image.url}
+          alt={`${title} gallery image ${originalIndex + 1}`}
+          width={image.width && image.height ? image.width : undefined}
+          height={image.width && image.height ? image.height : undefined}
+          className={`block w-full ${cover ? 'h-auto object-contain' : 'h-full object-cover object-center'}`}
+          loading={cover ? 'eager' : 'lazy'}
+        />
+      </motion.button>
+    )
+  }
+
   return (
-    <div className="w-full">
-      <div ref={gridRef} className="grid grid-cols-2 gap-[3px]">
-        {images.map((image, originalIndex) => {
-          const cover = hasCover && originalIndex === 0
-          const unpaired = !cover && originalIndex === images.length - 1 && (images.length - Number(hasCover)) % 2 === 1
-          return (
-            <motion.button
-              type="button"
-              data-gallery-index={originalIndex}
-              aria-label={`${labels.open} ${originalIndex + 1}`}
-              key={`${image.url}-${originalIndex}`}
-              onClick={(event) => {
-                opener.current = event.currentTarget
-                setLightboxIndex(originalIndex)
-              }}
-              className={`block w-full min-w-0 p-0 border-0 cursor-pointer ${cover ? 'col-span-2' : unpaired ? 'col-span-2 aspect-[2/1]' : 'aspect-square'}`}
-            >
-              <img
-                src={image.url}
-                alt={`${title} gallery image ${originalIndex + 1}`}
-                width={image.width && image.height ? image.width : undefined}
-                height={image.width && image.height ? image.height : undefined}
-                className={`block w-full ${cover ? 'h-auto object-contain' : 'h-full object-cover'}`}
-                loading={cover ? 'eager' : 'lazy'}
-              />
-            </motion.button>
-          )
+    <div className={`w-full ${styles.container}`} ref={gridRef}>
+      {hasCover && renderTile(0)}
+      <div className={styles.grid}>
+        {small.map((position, index) => {
+          const desktop = large[index]
+          const tileStyle = {
+            '--small-column': position.column, '--small-width': position.width,
+            '--small-row': position.row, '--small-height': position.height,
+            '--large-column': desktop.column, '--large-width': desktop.width,
+            '--large-row': desktop.row, '--large-height': desktop.height,
+          } as React.CSSProperties
+          return renderTile(index + offset, tileStyle)
         })}
       </div>
 

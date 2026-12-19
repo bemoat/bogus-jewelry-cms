@@ -1,0 +1,29 @@
+.container {
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: calc((100cqw - 8px) / 24);
+  column-gap: 8px;
+}
+
+.tile {
+  grid-column: var(--small-column) / span var(--small-width);
+  grid-row: var(--small-row) / span var(--small-height);
+  min-width: 0;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-auto-rows: calc((100cqw - 16px) / 36);
+  }
+
+  .tile {
+    grid-column: var(--large-column) / span var(--large-width);
+    grid-row: var(--large-row) / span var(--large-height);
+  }
+}

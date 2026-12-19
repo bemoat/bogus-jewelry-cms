@@ -7,7 +7,7 @@ import GalleryGridClient from '@/app/(frontend)/[locale]/projects/[slug]/gallery
 describe('gallery keyboard navigation', () => {
   beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true) })
   afterEach(() => vi.unstubAllGlobals())
-  it('fills paired thumbnails and spans an unpaired final image after the cover', async () => {
+  it('keeps all gallery images available in source order after the cover', async () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
     const root = createRoot(container)
@@ -18,17 +18,16 @@ describe('gallery keyboard navigation', () => {
       expect(tiles).toHaveLength(4)
       expect(tiles[0].querySelector('img')?.className).toContain('object-contain')
       for (const tile of tiles.slice(1)) expect(tile.querySelector('img')?.className).toContain('object-cover')
-      expect(tiles[1].className).not.toContain('col-span-2')
-      expect(tiles[3].className).toContain('col-span-2')
+      expect(tiles.map(tile => tile.dataset.galleryIndex)).toEqual(['0', '1', '2', '3'])
       await act(() => tiles[3].click())
       const fullscreen = container.querySelector('[role="dialog"] img')
       expect(fullscreen?.getAttribute('src')).toBe('/last.jpg')
       expect(fullscreen?.className).toContain('object-contain')
       await act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
       await act(() => root.render(React.createElement(GalleryGridClient, { title: 'Ring', hasCover: true, images: images.slice(0, 3) })))
-      expect(container.querySelector('[data-gallery-index="2"]')?.className).not.toContain('col-span-2')
+      expect(container.querySelectorAll('[data-gallery-index]')).toHaveLength(3)
       await act(() => root.render(React.createElement(GalleryGridClient, { title: 'Ring', images: images.slice(1) })))
-      expect(container.querySelector('[data-gallery-index="2"]')?.className).toContain('col-span-2')
+      expect(container.querySelector('[data-gallery-index="2"] img')?.getAttribute('src')).toBe('/last.jpg')
     } finally {
       await act(() => root.unmount())
       container.remove()
