@@ -102,7 +102,7 @@ export default async function HomePage({ params }: HomeProps) {
     .find({
       collection: 'projects',
       where: { isFeaturedOnHome: { equals: true } },
-      limit: 6,
+      limit: 9,
       depth: 2,
       sort: '-createdAt',
       locale,
