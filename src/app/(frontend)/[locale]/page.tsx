@@ -158,7 +158,7 @@ export default async function HomePage({ params }: HomeProps) {
             title="Our Bespoke"
             description={null}
           />
-          <div className="container mx-auto -mt-8 px-4 pb-16 text-center">
+          <div className="container mx-auto -mt-3 lg:-mt-6 px-4 pt-12 pb-16 text-center">
             <Link
               href={`/${locale}/projects`}
               className="inline-flex items-center rounded-full border border-slate-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-slate-900 transition-colors hover:bg-slate-900 hover:text-white"
